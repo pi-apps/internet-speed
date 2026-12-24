@@ -1,52 +1,51 @@
 # Contributing
 
-Thanks for considering it. A few things that make a change easy to review.
+Thank you for helping. For anything larger than a small fix, open an issue first
+and describe the change and the reason. It avoids work on something that does not
+fit the project.
 
-## Before you start
-
-For anything beyond a small fix, open an issue first describing what you want to
-change and why. It saves both of us the work of a pull request that heads in a
-direction the project will not take.
-
-## Ground rules
-
-- **No frontend framework, no bundler, no build step.** The browser code is
-  plain ES modules, on purpose (see the README's "Why no framework" section).
-  A new npm dependency for the frontend needs a strong justification.
-- **No comments in shipped code.** The project keeps its reasoning in commit
-  messages, `DEPLOY.md` and this repository's docs, not inline. If you are
-  used to commenting non-obvious code, put the explanation in the pull request
-  description instead.
-- **If you change what is stored or sent, update the privacy policy in the
-  same change.** `public/legal/privacy.html` describes what the code actually
-  does; a pull request that changes behaviour without updating it will be
-  asked to.
-- **Test both Pi code paths.** The OAuth flow (ordinary browser) and the SDK
-  flow (Pi Browser) are genuinely different code, not two branches of the same
-  one. A change to sign-in, payments or ads needs to be checked in both.
-
-## Local setup
+## Set up
 
 ```bash
 npm install
-npm run fonts
 cp .env.example .env
 npm run dev
 ```
 
-Everything except Pi sign-in, payments and ads works with no Pi configuration.
-See `DEPLOY.md`'s "Running locally" section for testing the Pi-specific paths
-against the sandbox.
+The site runs without any Pi configuration. To test sign-in, payments or ads, see
+"Running locally" in [DEPLOY.md](DEPLOY.md). To find your way around the code, read
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Rules
+
+- **No build step.** Browser code is plain ES modules, served as written. A new
+  frontend library needs a good reason and has to be stored in `public/vendor`.
+- **Comments say why, not what.** Write one where the reason is not visible in the
+  code.
+- **Keep the privacy policy true.** If you change what is stored or sent, update
+  `server/views/legal/privacy.html` in the same change.
+- **Check both Pi paths.** Ordinary browsers and the Pi Browser use different code
+  for sign-in. Payments and ads exist only in the Pi Browser.
+- **Respect everyone who visits.** Test with a keyboard, at 320 px width, in a light
+  and a dark theme, and with reduced motion.
+- **Write plainly.** The interface uses short sentences and everyday words.
+
+## Before you open a pull request
+
+- `npm test` passes.
+- New behaviour on the server has a test.
+- `.env.example`, the README, `docs/` and `CHANGELOG.md` match the change.
+- Visible changes come with a screenshot.
 
 ## Reporting a bug
 
-Include: what you expected, what happened, the relevant lines from
-`docker compose logs web` (or your server's equivalent), and whether it was in
-the Pi Browser, an ordinary browser, or both. For a payment or ad issue, the
-admin dashboard's diagnostic output (Check the payout path, or the ad totals)
-is usually the fastest way to narrow it down.
+Say what you expected, what happened, and whether it was in the Pi Browser, another
+browser, or both. Add the relevant lines of `docker compose logs web` and remove
+personal data first. For a payout or an ad, the System page of the admin panel and
+"Check now" under Rewards usually point to the cause.
 
-## Security
+For security problems, follow [SECURITY.md](SECURITY.md).
 
-If you find a vulnerability, please do not open a public issue. Email the
-address in the site's own `/about` page instead.
+## License
+
+Contributions are released under the [PiOS License](LICENSE).
