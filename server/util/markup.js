@@ -5,7 +5,8 @@ export function slugify(text) {
   return String(text || '')
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[^\w\s-]/g, '')
+    // Letters of any script stay, so a Persian title gets a readable address.
+    .replace(/[^\p{L}\p{N}_\s-]/gu, '')
     .trim()
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')

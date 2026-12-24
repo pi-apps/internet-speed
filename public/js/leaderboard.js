@@ -1,8 +1,8 @@
-import { $, $$, api, fmt, toast, esc } from './util.js';
+import { $, $$, api, fmt, fmtPi, toast, esc } from './util.js';
 import { share } from './share.js';
 
 let cfg = null;
-let day = 'today';
+let day = 'today'; // 'today', 'yesterday' or a date
 let state = null;
 
 export function initLeaderboard(publicConfig) {
@@ -16,6 +16,10 @@ export function initLeaderboard(publicConfig) {
     load();
   });
 
+  // The leaderboard page steps through dates instead.
+  $('#day-prev')?.addEventListener('click', () => step(-1));
+  $('#day-next')?.addEventListener('click', () => step(1));
+
   $('#reward-claim')?.addEventListener('click', claim);
   $('#board-share')?.addEventListener('click', shareStanding);
 
@@ -25,8 +29,26 @@ export function initLeaderboard(publicConfig) {
 
 function targetDay() {
   if (!state) return undefined;
-  return day === 'yesterday' ? state.lastCompletedDay : state.today;
+  return day === 'yesterday' ? state.lastCompletedDay : day === 'today' ? state.today : day;
 }
+
+const LOOK_BACK = 14;
+const shift = (date, by) => new Date(Date.parse(date) + by * 86_400_000).toISOString().slice(0, 10);
+
+export function showDay(date) {
+  day = date;
+  return load();
+}
+
+function step(by) {
+  if (!state) return;
+  const next = shift(state.day, by);
+  if (next > state.today || next < shift(state.today, -LOOK_BACK)) return;
+  showDay(next === state.today ? 'today' : next);
+}
+
+const longDay = (date, options = { weekday: 'long', day: 'numeric', month: 'long' }) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(new Date(date));
 
 export async function load() {
   const list = $('#board-list');
@@ -48,16 +70,19 @@ function render() {
   const title = $('#board-title');
   const note = $('#board-note');
 
-  if (title) title.textContent = state.settled ? 'Yesterday' : 'Today, so far';
+  if (title) title.textContent = !state.settled ? 'Today so far' : state.day === state.lastCompletedDay ? 'Yesterday' : longDay(state.day);
   if (note) {
     if (state.frozenAt) {
-      note.textContent = `Settled early — the board froze when the reward was paid.`;
+      note.textContent = 'Settled early. The board froze when the reward was paid.';
     } else if (state.settled) {
-      note.textContent = `Final standings for ${state.day}.`;
+      note.textContent = 'Final standings.';
     } else {
-      note.textContent = 'Still open — the standings change as people test.';
+      note.textContent = 'Still open. Standings change as people test.';
     }
   }
+
+  renderStepper();
+  renderPodium();
 
   if (!state.entries.length) {
     list.innerHTML = '';
@@ -66,19 +91,76 @@ function render() {
     empty?.classList.add('hidden');
     list.innerHTML = state.entries
       .map((entry) => {
-        const mine = state.you?.username === entry.username;
-        return `<li class="board-row" data-rank="${entry.rank}" data-mine="${mine}">
+        const mine = Boolean(state.you) && state.you.username === entry.username;
+        return `<li class="board-row" data-key="${esc(entry.username)}" data-rank="${entry.rank}" data-mine="${mine}">
           <span class="board-rank">${entry.rank}</span>
           <span class="board-name">@${esc(entry.username || 'pioneer')}</span>
           <span class="board-runs muted">${entry.runs} run${entry.runs === 1 ? '' : 's'}</span>
           <span class="board-score num">${fmt(entry.score)} ms</span>
         </li>`;
       })
-      .join('');
+      .join('') + standingRow();
   }
 
   renderReward();
   $('#board-share')?.classList.toggle('hidden', !state.entries.length);
+}
+
+function renderStepper() {
+  const label = $('#day-label');
+  if (!label) return;
+  label.textContent = longDay(state.day, { weekday: 'short', day: 'numeric', month: 'short' });
+  $('#day-next').disabled = state.day >= state.today;
+  $('#day-prev').disabled = state.day <= shift(state.today, -LOOK_BACK);
+}
+
+function renderPodium() {
+  const host = $('#podium');
+  if (!host) return;
+  host.classList.toggle('hidden', !state.entries.length);
+  host.innerHTML = state.entries
+    .slice(0, 3)
+    .map((e) => `<div class="podium-step" data-rank="${e.rank}">
+      <b>@${esc(e.username || 'pioneer')}</b>
+      <span class="num">${fmt(e.score)} ms</span>
+      <span class="podium-block">${e.rank}</span>
+    </div>`)
+    .join('');
+  renderStanding();
+}
+
+/** The "where you stand" column of the leaderboard page. */
+function renderStanding() {
+  const host = $('#standing');
+  if (!host) return;
+  const you = state.you;
+  const row = (label, value, note = '') => `<li>${label}<b>${value}</b>${note ? `<small>${note}</small>` : ''}</li>`;
+  if (!you) {
+    host.innerHTML = '<p>Sign in with Pi to see your place here.</p>';
+  } else if (you.excluded) {
+    host.innerHTML = '<p>This account has been taken off the leaderboard. Write to us if you think that is a mistake.</p>';
+  } else if (!you.rank) {
+    host.innerHTML = `<p>${state.settled ? 'You had no qualifying run that day.' : 'No qualifying run yet today.'}</p>${
+      state.settled ? '' : '<a class="btn btn-primary btn-sm" href="/#latency">Run the latency test</a>'}`;
+  } else {
+    host.innerHTML = `<ul class="fact-list">
+      ${row('Place', `${you.rank} of ${state.ranked}`)}
+      ${row('Your score', `${fmt(you.score)} ms`)}
+      ${you.behind === null ? '' : row('To move up', `${fmt(you.behind)} ms`, 'The gap to the person above you.')}
+    </ul>`;
+  }
+}
+
+/** Your own line when you qualified but are below the published rows. */
+function standingRow() {
+  const you = state.you;
+  if (!you?.rank || you.rank <= state.entries.length) return '';
+  return `<li class="board-row" data-key="you" data-mine="true">
+    <span class="board-rank">${you.rank}</span>
+    <span class="board-name">@${esc(you.username)}</span>
+    <span class="board-runs muted">of ${state.ranked}</span>
+    <span class="board-score num">${fmt(you.score)} ms</span>
+  </li>`;
 }
 
 async function shareStanding() {
@@ -119,7 +201,7 @@ function renderReward() {
   }
 
   bar.classList.remove('hidden');
-  title.textContent = `Daily reward: ${fmt(state.reward.amount)} π`;
+  title.textContent = `Daily reward: ${fmtPi(state.reward.amount)} π`;
   claimBtn.classList.add('hidden');
 
   if (state.reward.status === 'paid') {
@@ -127,7 +209,7 @@ function renderReward() {
     bar.dataset.state = 'paid';
     return;
   }
-  if (state.reward.status === 'processing') {
+  if (['processing', 'creating', 'submitting', 'completing'].includes(state.reward.status)) {
     note.textContent = 'A payout is being processed for this day.';
     bar.dataset.state = 'processing';
     return;
@@ -138,14 +220,14 @@ function renderReward() {
 
     if (state.you && state.you.canReceivePayments === false) {
       note.textContent =
-        'You topped the board that day. Before the reward can be sent, sign in again and approve wallet access - Pi needs that permission to pay you.';
+        'You topped the board that day. Before the reward can be sent, sign in again and approve wallet access. Pi needs that permission to pay you.';
       claimBtn.textContent = 'Approve wallet access';
       claimBtn.classList.remove('hidden');
       claimBtn.dataset.action = 'reauth';
       return;
     }
 
-    note.textContent = 'You topped the board that day. Claim it and it goes straight to your wallet.';
+    note.textContent = 'You topped the board that day. Claim it and Pi sends it straight to your wallet.';
     claimBtn.textContent = 'Claim reward';
     claimBtn.dataset.action = 'claim';
     claimBtn.classList.remove('hidden');
@@ -205,3 +287,4 @@ async function claim() {
     btn.textContent = previous;
   }
 }
+

@@ -1,213 +1,183 @@
+/* Design tokens.
+   The visual language comes from nautical charts, because that is what this site
+   draws: how far away each service is. Water tints, sand, ink and a magenta
+   reserved for the things you act on, as on a printed chart. */
+
 @font-face {
-  font-family: 'Manrope';
-  src: url('../fonts/manrope-var.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Space Grotesk';
-  src: url('../fonts/space-grotesk-var.woff2') format('woff2-variations');
-  font-weight: 300 700;
+  font-family: 'Archivo';
+  src: url('../fonts/archivo-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
 }
 
 :root {
-  --r-xs: 4px;
-  --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 18px;
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 7px;
+  --r-lg: 10px;
+  --r-xl: 14px;
   --r-pill: 999px;
-
-  --chamfer: 14px;
-  --clip-chamfer: polygon(
-    var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
-    calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)
-  );
 
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
-  --s5: 20px;
-  --s6: 28px;
-  --s7: 40px;
-  --s8: 60px;
-  --s9: 84px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: clamp(56px, 8vw, 104px);
 
-  --f-xs: clamp(0.76rem, 0.72rem + 0.18vw, 0.81rem);
-  --f-sm: clamp(0.875rem, 0.84rem + 0.16vw, 0.92rem);
-  --f-base: clamp(1rem, 0.97rem + 0.14vw, 1.05rem);
-  --f-md: clamp(1.08rem, 1.02rem + 0.26vw, 1.18rem);
-  --f-lg: clamp(1.2rem, 1.1rem + 0.44vw, 1.4rem);
-  --f-xl: clamp(1.4rem, 1.24rem + 0.7vw, 1.8rem);
-  --f-2xl: clamp(1.62rem, 1.36rem + 1.14vw, 2.25rem);
-  --f-3xl: clamp(1.95rem, 1.5rem + 2vw, 3.3rem);
-  --f-readout: clamp(2.6rem, 2rem + 2.6vw, 3.4rem);
+  --f-xs: 0.8125rem;
+  --f-sm: 0.9rem;
+  --f-base: 1rem;
+  --f-md: clamp(1.06rem, 1.02rem + 0.24vw, 1.2rem);
+  --f-lg: clamp(1.16rem, 1.1rem + 0.3vw, 1.32rem);
+  --f-xl: clamp(1.4rem, 1.28rem + 0.56vw, 1.75rem);
+  --f-2xl: clamp(1.75rem, 1.5rem + 1.3vw, 2.6rem);
+  --f-3xl: clamp(2.3rem, 1.6rem + 3.1vw, 4.1rem);
+  --f-readout: clamp(2.8rem, 2.2rem + 2.6vw, 4rem);
 
-  --font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Vazirmatn', Tahoma, sans-serif;
+  --font-ui: var(--font);
+  --font-display: var(--font);
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast: 120ms;
-  --dur: 220ms;
+  --dur: 200ms;
   --dur-slow: 420ms;
 
-  --maxw: 1120px;
-  --header-h: 58px;
+  --maxw: 1180px;
+  --header-h: 64px;
 
-  --dl-soft: color-mix(in srgb, var(--dl) 15%, transparent);
-  --ul-soft: color-mix(in srgb, var(--ul) 15%, transparent);
-  --lat-soft: color-mix(in srgb, var(--lat) 15%, transparent);
-  --glass: color-mix(in srgb, var(--panel) 76%, transparent);
+  --accent: var(--lat);
+  --dl-soft: color-mix(in srgb, var(--dl) 14%, transparent);
+  --ul-soft: color-mix(in srgb, var(--ul) 16%, transparent);
+  --lat-soft: color-mix(in srgb, var(--lat) 12%, transparent);
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 13%, transparent);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--lat);
 
-  --grad-signal: linear-gradient(115deg, var(--dl), var(--lat) 52%, var(--ul));
-  --grad-cool: linear-gradient(115deg, var(--dl), var(--lat));
-
-  --neon-dl: 0 0 12px color-mix(in srgb, var(--dl) 55%, transparent);
-  --neon-ul: 0 0 12px color-mix(in srgb, var(--ul) 55%, transparent);
-  --neon-lat: 0 0 12px color-mix(in srgb, var(--lat) 55%, transparent);
-  --edge-dl:
-    0 0 0 1px color-mix(in srgb, var(--dl) 55%, transparent),
-    0 0 18px -2px color-mix(in srgb, var(--dl) 45%, transparent),
-    inset 0 0 22px -14px color-mix(in srgb, var(--dl) 70%, transparent);
-  --glow-focus: 0 0 0 2px color-mix(in srgb, var(--dl) 55%, transparent),
-                0 0 16px -2px color-mix(in srgb, var(--dl) 55%, transparent);
-
-  --on-accent: #03110f;
+  /* The alternating black-and-white scale that frames a printed chart. */
+  --neatline: repeating-linear-gradient(90deg, var(--ink-rule) 0 28px, var(--bg) 28px 56px);
 }
 
+/* Day chart */
 :root,
-:root[data-theme='neon'] {
-  color-scheme: dark;
-
-  --bg: #05070d;
-  --bg-deep: #02040a;
-  --panel: #0b1020;
-  --panel-2: #121a2f;
-  --bezel: #080c18;
-
-  --line: rgba(0, 245, 212, 0.16);
-  --line-strong: rgba(0, 245, 212, 0.42);
-
-  --text: #ecf8ff;
-  --text-2: #b6cede;
-  --text-3: #8ba6bb;
-
-  --dl: #00f5d4;
-  --ul: #ffd23f;
-  --lat: #ff2e97;
-  --ok: #37f7a8;
-  --warn: #ff3d5a;
-
-  --aurora-1: color-mix(in srgb, var(--dl) 22%, transparent);
-  --aurora-2: color-mix(in srgb, var(--lat) 20%, transparent);
-  --aurora-3: color-mix(in srgb, var(--ul) 12%, transparent);
-
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.6);
-  --elev-2: 0 10px 28px -14px rgba(0, 0, 0, 0.85);
-  --elev-3: 0 30px 70px -34px rgba(0, 0, 0, 0.95);
-}
-
-:root[data-theme='synthwave'] {
-  color-scheme: dark;
-
-  --bg: #0c0620;
-  --bg-deep: #060213;
-  --panel: #191038;
-  --panel-2: #241650;
-  --bezel: #110a2a;
-
-  --line: rgba(255, 92, 195, 0.2);
-  --line-strong: rgba(255, 92, 195, 0.46);
-
-  --text: #f8f0ff;
-  --text-2: #cfbcef;
-  --text-3: #a390cc;
-
-  --dl: #45e0ff;
-  --ul: #ffb648;
-  --lat: #ff5cc3;
-  --ok: #5cffc9;
-  --warn: #ff4d6d;
-
-  --aurora-1: color-mix(in srgb, var(--lat) 26%, transparent);
-  --aurora-2: color-mix(in srgb, var(--dl) 22%, transparent);
-  --aurora-3: color-mix(in srgb, var(--ul) 14%, transparent);
-
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.6);
-  --elev-2: 0 10px 28px -14px rgba(6, 2, 19, 0.9);
-  --elev-3: 0 30px 70px -32px rgba(6, 2, 19, 0.95);
-}
-
-:root[data-theme='toxic'] {
-  color-scheme: dark;
-
-  --bg: #060a06;
-  --bg-deep: #020402;
-  --panel: #0d160e;
-  --panel-2: #142016;
-  --bezel: #0a110b;
-
-  --line: rgba(163, 255, 79, 0.16);
-  --line-strong: rgba(163, 255, 79, 0.4);
-
-  --text: #f0ffe9;
-  --text-2: #bcd6b0;
-  --text-3: #92ad86;
-
-  --dl: #a3ff4f;
-  --ul: #ffc400;
-  --lat: #00e5ff;
-  --ok: #5dff8f;
-  --warn: #ff5252;
-
-  --aurora-1: color-mix(in srgb, var(--dl) 18%, transparent);
-  --aurora-2: color-mix(in srgb, var(--lat) 18%, transparent);
-  --aurora-3: color-mix(in srgb, var(--ul) 12%, transparent);
-
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.6);
-  --elev-2: 0 10px 28px -14px rgba(0, 0, 0, 0.85);
-  --elev-3: 0 30px 70px -34px rgba(0, 0, 0, 0.95);
-}
-
 :root[data-theme='daylight'] {
   color-scheme: light;
-
-  --bg: #eef2f5;
-  --bg-deep: #e0e7ec;
+  --bg: #fdfefe;
+  --bg-deep: #e4f1f7;
   --panel: #ffffff;
-  --panel-2: #f3f7fa;
-  --bezel: #e8eef2;
-
-  --line: rgba(12, 42, 60, 0.14);
-  --line-strong: rgba(12, 42, 60, 0.3);
-
-  --text: #05161f;
-  --text-2: #2f4a59;
-  --text-3: #52707f;
-
-  --dl: #00786a;
-  --ul: #a8480a;
-  --lat: #c2185b;
-  --ok: #10814f;
-  --warn: #c62828;
-
-  --aurora-1: color-mix(in srgb, var(--dl) 16%, transparent);
-  --aurora-2: color-mix(in srgb, var(--lat) 14%, transparent);
-  --aurora-3: color-mix(in srgb, var(--ul) 12%, transparent);
-
-  --elev-1: 0 1px 2px rgba(7, 28, 40, 0.08);
-  --elev-2: 0 10px 28px -16px rgba(7, 28, 40, 0.3);
-  --elev-3: 0 28px 64px -32px rgba(7, 28, 40, 0.36);
-
+  --panel-2: #edf5f9;
+  --bezel: #f5f9fb;
+  --water-1: #a9d5ea;
+  --water-2: #c5e3f1;
+  --water-3: #dceff7;
+  --sand: #f6dd94;
+  --ink-rule: #12303d;
+  --line: #d3dfe5;
+  --line-strong: #8ea5b0;
+  --text: #0e2530;
+  --text-2: #38515d;
+  --text-3: #566d78;
+  --dl: #0b5c8a;
+  --ul: #865600;
+  --lat: #b01267;
+  --ok: #17703f;
+  --warn: #b72d1b;
   --on-accent: #ffffff;
+  --shadow-1: 0 1px 2px rgba(14, 37, 48, 0.08);
+  --shadow-2: 0 2px 4px rgba(14, 37, 48, 0.06), 0 12px 28px -14px rgba(14, 37, 48, 0.28);
+  --shadow-3: 0 4px 10px rgba(14, 37, 48, 0.08), 0 30px 60px -24px rgba(14, 37, 48, 0.38);
+}
 
-  --neon-dl: none;
-  --neon-ul: none;
-  --neon-lat: none;
-  --edge-dl: 0 0 0 1px color-mix(in srgb, var(--dl) 40%, transparent);
+/* Night chart */
+:root[data-theme='neon'] {
+  color-scheme: dark;
+  --bg: #0f1c23;
+  --bg-deep: #0a151a;
+  --panel: #15262f;
+  --panel-2: #1d323d;
+  --bezel: #12212a;
+  --water-1: #24556b;
+  --water-2: #1b4152;
+  --water-3: #15313e;
+  --sand: #d9b765;
+  --ink-rule: #cfdde2;
+  --line: #29404b;
+  --line-strong: #5d7884;
+  --text: #edf3f4;
+  --text-2: #bccdd4;
+  --text-3: #93a9b3;
+  --dl: #86c9e8;
+  --ul: #e6c36c;
+  --lat: #ff86bd;
+  --ok: #84d3a4;
+  --warn: #ff9480;
+  --on-accent: #33071d;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
+}
+
+/* Dusk */
+:root[data-theme='synthwave'] {
+  color-scheme: dark;
+  --bg: #241a22;
+  --bg-deep: #1b1319;
+  --panel: #30232d;
+  --panel-2: #3d2d39;
+  --bezel: #2a1f27;
+  --water-1: #7a4257;
+  --water-2: #5c3547;
+  --water-3: #442a38;
+  --sand: #f0c987;
+  --ink-rule: #f0dcd6;
+  --line: #4b3845;
+  --line-strong: #8d7280;
+  --text: #fbf1ec;
+  --text-2: #dcc8c8;
+  --text-3: #b79fa6;
+  --dl: #a9c4ef;
+  --ul: #f0c987;
+  --lat: #ff9d7c;
+  --ok: #a5d6a0;
+  --warn: #ff8f94;
+  --on-accent: #3a1206;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
+}
+
+/* Terrain */
+:root[data-theme='toxic'] {
+  color-scheme: dark;
+  --bg: #16211a;
+  --bg-deep: #101913;
+  --panel: #1e2d24;
+  --panel-2: #293b30;
+  --bezel: #1a271f;
+  --water-1: #3f6b4d;
+  --water-2: #30543c;
+  --water-3: #25402f;
+  --sand: #d8c48f;
+  --ink-rule: #e0e6d6;
+  --line: #34493b;
+  --line-strong: #6c8573;
+  --text: #f2f5ea;
+  --text-2: #c9d4c2;
+  --text-3: #a0b09c;
+  --dl: #9fd0d8;
+  --ul: #e3cf95;
+  --lat: #f7bd4a;
+  --ok: #a4d68a;
+  --warn: #ff9a7a;
+  --on-accent: #2e2002;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
 }

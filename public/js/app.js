@@ -1,4 +1,4 @@
-import { $, $$, api, fmt, toast, countTo, clientInfo, localStore, latencyTone, latencyVerdict, esc } from './util.js';
+import { $, $$, api, fmt, fmtPct, toast, countTo, clientInfo, localStore, latencyTone, latencyVerdict, esc } from './util.js';
 import { initTheme } from './theme.js';
 import { Widget } from './widget.js';
 import { PingRunner, Monitor, medianLatency } from './globalping.js';
@@ -7,7 +7,11 @@ import { initDonate } from './donate.js';
 import { initAds, runAdGate, ads } from './ads.js';
 import { share } from './share.js';
 import { loadLatestNews } from './news.js';
-import { applyNetworkLinks } from './shell.js';
+import {
+  initShell, applyBrand, applyNetworkLinks, initExternalLinks, paintHeaderAccount, revealAdminLink,
+} from './shell.js';
+import { initRange, initDelayPad } from './range.js';
+import { runJitter, runLoss, grade, useCases, RATING_TEXT } from './quality.js';
 import { initLeaderboard, load as loadLeaderboard } from './leaderboard.js';
 
 const ui = { cfg: null, widget: null, runner: null, monitor: null, ipinfo: null, results: [], averages: {}, runToken: null };
@@ -16,12 +20,10 @@ init();
 
 async function init() {
   watchCspViolations();
-  initReveal();
-  initScrollProgress();
-  initSpotlights();
   initTheme();
-  initNav();
-  initAccordionState();
+  initShell();
+  initSectionSpy();
+  initDelayPad();
 
   ui.cfg = await api('/api/config').catch(() => null);
   if (!ui.cfg) {
@@ -29,11 +31,13 @@ async function init() {
     return;
   }
 
-  applyBrand(ui.cfg.brand);
+  initRange(ui.cfg.pingTargets || []);
+  applyBrand(ui.cfg);
   applyNetworkLinks(ui.cfg);
   loadLatestNews();
   showBuild(ui.cfg.build);
   await initPi(ui.cfg);
+  initExternalLinks(ui.cfg);
   await initAds(ui.cfg);
   paintAdsNote();
   setupAuth();
@@ -44,98 +48,12 @@ async function init() {
   loadConnectionInfo();
 }
 
-function applyBrand(brand) {
-  $$('[data-brand-name]').forEach((el) => (el.textContent = brand.name));
-  $$('[data-brand-tagline]').forEach((el) => (el.textContent = brand.tagline));
-  const mail = $('#contact-mail');
-  if (mail) {
-    mail.href = 'mailto:' + brand.email;
-    mail.textContent = brand.email;
-  }
-  const tg = $('#contact-telegram');
-  if (tg) tg.href = brand.telegram;
-}
-
 const cspViolations = [];
 
 function watchCspViolations() {
   document.addEventListener('securitypolicyviolation', (e) => {
     cspViolations.push(`${e.violatedDirective} blocked ${e.blockedURI}`);
   });
-}
-
-function initScrollProgress() {
-  const bar = $('#scroll-progress');
-  if (!bar) return;
-
-  let ticking = false;
-  const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const ratio = max > 0 ? Math.min(1, scrollY / max) : 0;
-    bar.style.setProperty('--progress', ratio.toFixed(4));
-    ticking = false;
-  };
-
-  addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    },
-    { passive: true }
-  );
-  update();
-}
-
-function initSpotlights() {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  $$('.spotlight').forEach((el) => {
-    let frame = 0;
-
-    el.addEventListener('pointermove', (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
-        el.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
-        frame = 0;
-      });
-    });
-
-    el.addEventListener('pointerenter', () => (el.dataset.hot = 'true'));
-    el.addEventListener('pointerleave', () => {
-      el.dataset.hot = 'false';
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    });
-  });
-}
-
-function initReveal() {
-  const targets = $$('[data-reveal]');
-  if (!targets.length) return;
-
-  if (!('IntersectionObserver' in window) ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    targets.forEach((el) => (el.dataset.visible = 'true'));
-    return;
-  }
-
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.dataset.visible = 'true';
-        obs.unobserve(en.target);
-      });
-    },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.05 }
-  );
-
-  targets.forEach((el) => obs.observe(el));
 }
 
 function showBuild(build) {
@@ -145,11 +63,8 @@ function showBuild(build) {
 
 function setupAuth() {
   $('#pi-auth')?.addEventListener('click', () => {
-    if (pi.signedIn) {
-      $('#leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      doSignIn();
-    }
+    if (pi.signedIn) location.assign('/account');
+    else doSignIn();
   });
 
   revealAdminLink();
@@ -251,14 +166,6 @@ function showAuthDebug(err, msg) {
   panel.classList.remove('hidden');
 }
 
-async function revealAdminLink() {
-  try {
-    const session = await api('/api/admin/session');
-    if (session.isAdmin) $('#footer-admin')?.classList.remove('hidden');
-  } catch {
-  }
-}
-
 function paintAdsNote() {
   const note = $('#ads-note');
   if (!note) return;
@@ -279,53 +186,29 @@ function paintAdsNote() {
   note.classList.remove('hidden');
 }
 
-function paintDrawerAccount() {
-  const box = $('#drawer-account');
-  if (!box) return;
-  const name = $('#drawer-account-name');
-  const note = $('#drawer-account-note');
-
-  box.dataset.signedIn = String(pi.signedIn);
-  if (pi.signedIn) {
-    name.textContent = '@' + (pi.username || 'your account');
-    note.textContent = 'Your history and leaderboard entries follow this account.';
-  } else {
-    name.textContent = 'Not signed in';
-    note.textContent = pi.configured
-      ? 'Sign in with Pi to save your history and enter the leaderboard.'
-      : messageFor(pi.reason);
-  }
-  $('#drawer-signin')?.toggleAttribute('disabled', !pi.configured);
-}
-
 function paintAuth() {
-  paintDrawerAccount();
-  const label = $('#pi-auth-label');
+  paintHeaderAccount({ messageFor });
   const banner = $('#account-banner');
   const title = $('#account-title');
   const note = $('#account-note');
-  const scope = $('#history-scope');
 
   if (pi.signedIn) {
-    if (label) label.textContent = '@' + (pi.username || 'account');
     banner?.setAttribute('data-state', 'signed-in');
     if (title) title.textContent = `Signed in as @${pi.username || 'your Pi account'}`;
     if (note) {
       note.textContent =
-        'Your runs are saved to your Pi account, so the same history follows you to any device you sign in on.';
+        'Your runs are saved to your account, so your history follows you to any device you sign in on.';
     }
     $('#account-signin')?.classList.add('hidden');
     $('#account-signout')?.classList.remove('hidden');
-    if (scope) scope.textContent = 'These runs are stored against your Pi account.';
     return;
   }
 
-  if (label) label.textContent = 'Sign in';
   if (note && pi.configured) {
     note.textContent =
       pi.mode === 'sdk'
-        ? 'Results are tied to this browser only. Sign in with your Pi account to keep them and see the same history on any device.'
-        : 'Results are tied to this browser only. Sign in with Pi — you will be taken to Pi to approve, then brought straight back.';
+        ? 'Your runs stay in this browser. Sign in with Pi to keep them on your account and enter the leaderboard.'
+        : 'Your runs stay in this browser. To enter the leaderboard, sign in with Pi: you approve it on their page and come straight back.';
   }
   banner?.setAttribute('data-state', pi.configured ? 'anon' : 'unavailable');
   $('#account-signin')?.classList.remove('hidden');
@@ -336,24 +219,15 @@ function paintAuth() {
     if (note) note.textContent = messageFor(pi.reason);
     const btn = $('#account-signin');
     if (btn) btn.disabled = true;
-    const headerBtn = $('#pi-auth');
-    if (headerBtn) headerBtn.classList.add('hidden');
   }
 
-  if (scope) {
-    scope.textContent =
-      'Every latency run is kept for this browser so you can watch your connection over time.';
-  }
 }
 
 function setupWidget() {
   ui.widget = new Widget($('#widget'), ui.cfg);
 
   ui.widget.addEventListener('ready', () => {
-    const box = $('#console');
-    box.dataset.booting = 'true';
-    setTimeout(() => (box.dataset.booting = 'false'), 1200);
-    setStatus('Ready — press start inside the widget', 'live');
+    setStatus('Ready. Press Start below.', 'live');
   });
 
   ui.widget.mount();
@@ -369,6 +243,7 @@ function setupPing() {
   renderTargetRows(targets);
 
   $('#ping-start')?.addEventListener('click', () => runPing());
+  $('#hero-start')?.addEventListener('click', () => runPing());
   $('#ping-stop')?.addEventListener('click', () => ui.runner?.abort());
   $('#share-result')?.addEventListener('click', shareResult);
   $('#copy-result')?.addEventListener('click', copyResult);
@@ -420,12 +295,13 @@ async function loadAverages() {
   } catch {
     ui.averages = {};
   }
+  document.dispatchEvent(new CustomEvent('latency:averages', { detail: ui.averages }));
 }
 
 async function shareResult() {
   const text = summaryText();
   if (!text) return toast('Run the latency test first.', 'bad');
-  await share({ title: `${ui.cfg.brand?.name || 'Internet Speed'} — my latency`, message: text });
+  await share({ title: `My latency on ${ui.cfg.brand?.name || 'Internet Speed'}`, message: text });
 }
 
 async function copyResult() {
@@ -445,8 +321,10 @@ function summaryText() {
   const med = medianLatency(ui.results);
   const fastest = [...reached].sort((a, b) => a.latency - b.latency)[0];
 
+  const q = runQuality(ui.results);
   const lines = [
-    `My latency: ${fmt(med)} ms median`,
+    `My latency: ${fmt(med)} ms median` + (q.grade ? ` · grade ${q.grade.letter}` : ''),
+    q.jitter !== null ? `Jitter ${fmt(q.jitter)} ms · ${fmtPct(q.loss ?? 0)} failed requests` : null,
     `${ui.ipinfo?.isp || 'My connection'}${ui.ipinfo?.country ? ' · ' + ui.ipinfo.country : ''}`,
     `${reached.length} of ${ui.results.length} services reachable` +
       (fastest ? ` · closest ${fastest.name} at ${fmt(fastest.latency)} ms` : ''),
@@ -455,7 +333,7 @@ function summaryText() {
     '',
     `Measured on ${location.origin}`,
   ];
-  return lines.join('\n');
+  return lines.filter((l) => l !== null).join('\n');
 }
 
 function renderTargetRows(targets) {
@@ -464,10 +342,10 @@ function renderTargetRows(targets) {
 
   host.innerHTML = targets
     .map(
-      (t) => `<li class="probe" id="probe-${t.id}" data-state="idle">
-        <span class="probe-name">${t.name}<span class="probe-hint">${t.hint || ''}</span></span>
-        <span class="probe-bar"><i></i></span>
-        <span class="probe-value num">—</span>
+      (t) => `<li class="probe" id="probe-${esc(t.id)}" data-state="idle">
+        <span class="probe-name">${esc(t.name)}<span class="probe-hint">${esc(t.hint || '')}</span></span>
+        <span class="probe-bar" aria-hidden="true"><i></i></span>
+        <span class="probe-value num"><span class="sr-only">not measured yet</span></span>
       </li>`
     )
     .join('');
@@ -490,9 +368,16 @@ async function runPing({ silent = false, skipAd = false } = {}) {
   const stopBtn = $('#ping-stop');
   const progress = $('#ping-progress');
 
+  const heroBtn = $('#hero-start');
+  const heroLabel = heroBtn?.textContent;
   startBtn.disabled = true;
+  if (heroBtn) {
+    heroBtn.setAttribute('aria-busy', 'true');
+    heroBtn.disabled = true;
+  }
   stopBtn.classList.remove('hidden');
   document.body.dataset.measuring = 'true';
+  document.dispatchEvent(new CustomEvent('latency:start'));
   renderTargetRows(targets);
   $('#ping-summary')?.classList.add('hidden');
 
@@ -500,24 +385,41 @@ async function runPing({ silent = false, skipAd = false } = {}) {
     const { target, index, total } = e.detail;
     const row = $(`#probe-${target.id}`);
     if (row) row.dataset.state = 'busy';
-    if (progress) {
-      progress.textContent = `Testing ${target.name} — ${index + 1} of ${total}`;
-    }
+    if (progress) progress.textContent = `Asking ${target.name}, ${index + 1} of ${total}`;
+    if (heroBtn) heroBtn.textContent = `Asking ${target.name}`;
+    document.dispatchEvent(new CustomEvent('latency:target', { detail: { id: target.id } }));
   });
 
   ui.runner.addEventListener('target:done', (e) => {
     const r = e.detail;
     ui.results.push(r);
     paintProbe(r);
+    const name = targets.find((t) => t.id === r.target)?.name || r.target;
+    document.dispatchEvent(new CustomEvent('latency:sample', { detail: { id: r.target, ok: r.ok, latency: r.latency, name } }));
   });
 
   ui.runner.addEventListener('finished', ({ detail }) => {
     startBtn.disabled = false;
+    startBtn.textContent = 'Run it again';
+    if (heroBtn) {
+      heroBtn.removeAttribute('aria-busy');
+      heroBtn.disabled = false;
+      heroBtn.textContent = detail.results.some((r) => r.ok) ? 'Measure again' : heroLabel;
+    }
     stopBtn.classList.add('hidden');
     document.body.dataset.measuring = 'false';
-    if (progress) progress.textContent = '';
+    const reached = detail.results.filter((r) => r.ok);
+    document.dispatchEvent(new CustomEvent('latency:done', {
+      detail: { median: reached.length ? medianLatency(detail.results) : null },
+    }));
+    if (progress) {
+      progress.textContent = detail.results.length < targets.length
+        ? 'Stopped early. This run is not saved.'
+        : `Measured at ${new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(new Date())}.`;
+    }
+    paintHeroResult(detail.results);
     paintSummary(detail.results);
-    saveRun(detail.results, { silent });
+    if (detail.results.length === targets.length) saveRun(detail.results, { silent });
   });
 
   await ui.runner.run();
@@ -534,7 +436,7 @@ function paintProbe(r) {
   const bar = $('.probe-bar i', row);
 
   if (!r.ok) {
-    value.textContent = 'unreachable';
+    value.textContent = 'no reply';
     bar.style.width = '100%';
     return;
   }
@@ -542,10 +444,11 @@ function paintProbe(r) {
   const average = ui.averages[r.target];
   if (average) {
     const delta = r.latency - average;
-    const sign = delta >= 0 ? '+' : '−';
     const hint = $('.probe-hint', row);
     if (hint) {
-      hint.textContent = `${sign}${fmt(Math.abs(delta))} ms vs the average here`;
+      hint.textContent = delta <= 0
+        ? `${fmt(Math.abs(delta))} ms faster than most here`
+        : `${fmt(delta)} ms slower than most here`;
       hint.dataset.tone = delta <= 0 ? 'ok' : delta < 40 ? '' : 'warn';
     }
   }
@@ -567,7 +470,7 @@ function paintSummary(results) {
   if (!reached.length) {
     box.classList.remove('hidden');
     box.innerHTML =
-      '<p class="muted">None of the targets responded. Your network is blocking these requests, or you are offline.</p>';
+      '<p>Nothing answered. Either you are offline, or this network blocks requests to other sites. Try again on another connection.</p>';
     return;
   }
 
@@ -577,23 +480,81 @@ function paintSummary(results) {
   box.classList.remove('hidden');
   $('#summary-verdict').textContent = latencyVerdict(med);
   $('#summary-verdict').dataset.tone = latencyTone(med);
-  $('#summary-reach').textContent = `${reached.length} of ${results.length} reachable`;
-  $('#summary-fastest').textContent = fastest ? `${fastest.name} (${fmt(fastest.latency)} ms)` : '—';
-  $('#summary-slowest').textContent = slowest ? `${slowest.name} (${fmt(slowest.latency)} ms)` : '—';
+  $('#summary-reach').textContent = `${reached.length} of ${results.length}`;
+  $('#summary-fastest').textContent = fastest ? `${fastest.name}, ${fmt(fastest.latency)} ms` : '—';
+  $('#summary-slowest').textContent = slowest ? `${slowest.name}, ${fmt(slowest.latency)} ms` : '—';
+  paintQuality(results);
 
   const versus = $('#summary-versus');
   if (versus) {
     const comparable = reached.filter((r) => ui.averages[r.target]);
     if (!comparable.length) {
-      versus.textContent = 'not enough public data yet';
+      versus.textContent = 'no comparison yet';
       versus.dataset.tone = '';
     } else {
       const delta =
         comparable.reduce((sum, r) => sum + (r.latency - ui.averages[r.target]), 0) / comparable.length;
       const faster = delta <= 0;
-      versus.textContent = `${fmt(Math.abs(delta))} ms ${faster ? 'faster' : 'slower'} on average`;
+      versus.textContent = `${fmt(Math.abs(delta))} ms ${faster ? 'faster' : 'slower'}`;
       versus.dataset.tone = faster ? 'ok' : Math.abs(delta) < 40 ? '' : 'warn';
     }
+  }
+}
+
+// The hero answers its own question without making anyone scroll.
+function paintHeroResult(results) {
+  const box = $('#hero-result');
+  const med = medianLatency(results);
+  const reached = results.filter((r) => r.ok);
+  if (!box || !reached.length) return;
+  const nearest = [...reached].sort((a, b) => a.latency - b.latency)[0];
+  box.classList.remove('hidden');
+  countTo($('#hero-median'), med, 700);
+  $('#hero-verdict').textContent = `${latencyVerdict(med)}. ${nearest.name} is closest, at ${fmt(nearest.latency)} ms.`;
+}
+
+function runQuality(results) {
+  const med = medianLatency(results);
+  const jitter = runJitter(results);
+  const loss = runLoss(results);
+  return { median: med, jitter, loss, grade: grade({ median: med, jitter, loss }) };
+}
+
+function paintQuality(results) {
+  const q = runQuality(results);
+
+  const jit = $('#summary-jitter');
+  if (jit) {
+    jit.textContent = q.jitter === null ? 'not enough samples' : `${fmt(q.jitter)} ms`;
+    jit.dataset.tone = q.jitter === null ? '' : q.jitter <= 10 ? 'ok' : q.jitter <= 30 ? '' : 'warn';
+  }
+  const loss = $('#summary-loss');
+  if (loss) {
+    loss.textContent = q.loss === null ? '—' : fmtPct(q.loss);
+    loss.dataset.tone = !q.loss ? 'ok' : q.loss < 5 ? '' : 'warn';
+  }
+
+  const box = $('#summary-grade');
+  if (box) {
+    box.hidden = !q.grade;
+    if (q.grade) {
+      $('#grade-letter').textContent = q.grade.letter;
+      box.dataset.tone = q.grade.tone;
+      box.title = `Score ${q.grade.score} of 100`;
+    }
+  }
+
+  const list = $('#usecases');
+  if (list) {
+    list.innerHTML = useCases(q)
+      .map(
+        (u) => `<li class="usecase" data-rating="${u.rating}">
+          <span class="usecase-dot" aria-hidden="true"></span>
+          <span class="usecase-label">${esc(u.label)}</span>
+          <b class="usecase-rating">${RATING_TEXT[u.rating]}</b>
+        </li>`
+      )
+      .join('');
   }
 }
 
@@ -617,102 +578,38 @@ async function saveRun(results, { silent = false } = {}) {
     loadAverages();
     loadLeaderboard();
   } catch {
-    if (!silent) toast('Saved on this device only — the server did not accept the run.', 'bad');
+    if (!silent) toast('The server did not take this run, so it is saved on this device only.', 'bad');
   }
 }
 
 async function loadConnectionInfo() {
-  const info = clientInfo();
+  const isp = $('#chip-isp');
+  const ip = $('#chip-ip');
   try {
     ui.ipinfo = await api('/api/ipinfo');
   } catch {
   }
-  const ip = ui.ipinfo;
-
-  const rows = [
-    ['IP address', ip?.ip],
-    ['Provider / ISP', ip?.isp],
-    ['Autonomous system (ASN)', ip?.asn],
-    ['Approximate location', [ip?.city, ip?.country].filter(Boolean).join(', ')],
-    ['Browser', info.browser],
-    ['Operating system', info.platform],
-    ['Connection type', info.connType],
-  ];
-
-  const host = $('#conn-info');
-  if (host) {
-    host.innerHTML = rows
-      .map(
-        ([k, v]) => `<div class="capability">
-          <span class="cap-name">${k}</span>
-          <span class="verdict num" style="color:var(--text)">${esc(v) || 'Unknown'}</span>
-        </div>`
-      )
-      .join('');
+  if (isp) {
+    isp.innerHTML = ui.ipinfo?.isp
+      ? `<span class="dot live"></span>${esc(ui.ipinfo.isp)}`
+      : '<span class="dot"></span>Provider unknown';
   }
-
-  const chipIsp = $('#chip-isp');
-  if (chipIsp && ip?.isp) chipIsp.innerHTML = `<span class="dot live"></span>${esc(ip.isp)}`;
-  const chipIp = $('#chip-ip');
-  if (chipIp && ip?.ip) chipIp.innerHTML = `IP <b class="num">${esc(ip.ip)}</b>`;
+  if (ip) ip.innerHTML = ui.ipinfo?.ip ? `Your address <b class="num">${esc(ui.ipinfo.ip)}</b>` : '';
 }
 
-function initNav() {
-  const nav = $('#nav');
-  const burger = $('#burger');
-
-  const setDrawer = (open) => {
-    nav.dataset.open = String(open);
-    burger?.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-
-    if (open) nav.scrollTop = 0;
-  };
-
-  burger?.addEventListener('click', () => setDrawer(nav.dataset.open !== 'true'));
-
-  nav?.addEventListener('click', (e) => {
-    if (e.target.closest('.theme-option')) return;
-    if (e.target.closest('a')) setDrawer(false);
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.dataset.open === 'true') {
-      setDrawer(false);
-      burger?.focus();
-    }
-  });
-
-  addEventListener('resize', () => {
-    if (innerWidth > 980 && nav.dataset.open === 'true') setDrawer(false);
-  });
-
-  const header = $('#header');
-  addEventListener('scroll', () => (header.dataset.scrolled = String(scrollY > 8)), {
-    passive: true,
-  });
-
+/** Underlines the menu entry of the section you are reading. */
+function initSectionSpy() {
   const links = new Map($$('#nav a[href^="#"]').map((a) => [a.getAttribute('href').slice(1), a]));
-  const obs = new IntersectionObserver(
+  const seen = new IntersectionObserver(
     (entries) => {
-      entries.forEach((en) => {
-        const link = links.get(en.target.id);
-        if (link && en.isIntersecting) {
-          links.forEach((l) => l.removeAttribute('aria-current'));
-          link.setAttribute('aria-current', 'page');
-        }
-      });
+      for (const e of entries) {
+        const link = links.get(e.target.id);
+        if (!link) continue;
+        if (e.isIntersecting) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
     },
     { rootMargin: '-45% 0px -50% 0px' }
   );
-  $$('section[id]').forEach((s) => obs.observe(s));
-}
-
-function initAccordionState() {
-  const group = $$('.acc[data-group="faq"]');
-  group.forEach((d) =>
-    d.addEventListener('toggle', () => {
-      if (d.open) group.forEach((o) => o !== d && (o.open = false));
-    })
-  );
+  $$('main section[id]').forEach((s) => seen.observe(s));
 }

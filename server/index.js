@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-import site, { safeOrigin, targetOrigins } from '../config/site.config.js';
+import site, { safeOrigin } from '../config/site.config.js';
+import { targetOrigins } from './targets.js';
 import core from './routes/core.js';
 import runs from './routes/runs.js';
 import auth from './routes/auth.js';
@@ -20,7 +21,9 @@ import admin from './routes/admin.js';
 import ads from './routes/ads.js';
 import news from './routes/news.js';
 import pages from './routes/pages.js';
-import { shell as notFoundPage } from './util/shell.js';
+import home from './routes/home.js';
+import discovery from './routes/discovery.js';
+import { shell as notFoundPage, lostPage } from './util/shell.js';
 import stats from './routes/stats.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +74,9 @@ app.use(
         'img-src': ["'self'", 'data:'],
         'font-src': ["'self'", 'data:'],
 
-        'connect-src': ["'self'", ...targetOrigins(), ...piSources, ...site.csp.connectSrc],
+        // Looked up per request: an administrator can add a service while the
+        // site is running, and the browser must be allowed to reach it.
+        'connect-src': ["'self'", () => targetOrigins().join(' '), ...piSources, ...site.csp.connectSrc],
         'frame-src': [...frameSrc, ...piSources],
         'child-src': [...frameSrc, ...piSources],
 
@@ -119,24 +124,28 @@ app.get('/validation-key.txt', (req, res) => {
 
 app.get('/signin/callback', (req, res) => {
   noStore(res);
+  res.set('X-Robots-Tag', 'noindex');
   res.sendFile(path.join(publicDir, 'signin', 'callback.html'));
 });
 
+// Discovery (robots, sitemap, feed) goes first: /news/feed.xml must not be
+// taken for a post slug by the news router.
+app.use(discovery);
+app.use(home);
 app.use(news);
 app.use(pages);
 
-app.get('/admin', (req, res) => {
+// One page; public/js/admin/ decides what to show for the rest of the path.
+app.get(/^\/admin(\/.*)?$/, (req, res) => {
   noStore(res);
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(publicDir, 'admin', 'index.html'));
 });
 
-for (const doc of ['terms', 'privacy']) {
-  app.get(`/legal/${doc}`, (req, res) => {
-    noStore(res);
-    res.sendFile(path.join(publicDir, 'legal', `${doc}.html`));
-  });
-}
-
+app.use('/api', (req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex');
+  next();
+});
 app.use('/api', core);
 app.use('/api/auth', auth);
 app.use('/api/runs', runs);
@@ -158,10 +167,19 @@ function noStore(res) {
 
 app.use(
   express.static(publicDir, {
+    index: false,
     etag: true,
     lastModified: true,
     setHeaders(res, filePath) {
-      if (filePath.endsWith('.html')) return noStore(res);
+      if (filePath.endsWith('.html')) {
+        // Pages are served from their clean URLs; a raw .html address that
+        // is still reachable (tools, test pages) should not be indexed.
+        res.setHeader('X-Robots-Tag', 'noindex');
+        return noStore(res);
+      }
+      if (/og-image\.png$|icon-\d+\.png$|apple-touch-icon\.png$/.test(filePath)) {
+        return res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
 
       if (/[\\/](fonts|assets)[\\/]/.test(filePath)) {
         return res.setHeader('Cache-Control', IMMUTABLE);
@@ -182,16 +200,12 @@ app.get('*', (req, res, next) => {
       title: `Not found — ${site.brand.name}`,
       description: 'That page does not exist.',
       active: '',
-      main: `<div class="section-head">
-          <span class="eyebrow">404</span>
-          <h1 style="font-size:var(--f-2xl)">That page is not here</h1>
-          <p>The address may be mistyped, or the page may have moved.</p>
-        </div>
-        <div class="button-row">
-          <a class="btn btn-primary" href="/">Back to the site</a>
-          <a class="btn btn-ghost" href="/news">News</a>
-          <a class="btn btn-ghost" href="/guide">Guide</a>
-        </div>`,
+      path: req.path,
+      noindex: true,
+      main: lostPage({
+        title: 'Off the edge of the chart',
+        text: 'There is no page at this address. It may be mistyped, or the page may have moved.',
+      }),
     })
   );
 });

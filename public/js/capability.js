@@ -79,7 +79,7 @@ function renderDownloadTimes() {
     return `<div class="capability">
       <span class="cap-name">${f.name}</span>
       <span class="cap-need">${f.mb.toLocaleString('en-US')} MB</span>
-      <span class="verdict" style="color:var(--dl)">${humanTime(seconds)}</span>
+      <span class="verdict">${humanTime(seconds)}</span>
     </div>`;
   }).join('');
 }

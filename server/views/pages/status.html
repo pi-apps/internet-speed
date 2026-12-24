@@ -1,0 +1,29 @@
+<div class="section-head">
+  <h1>Service status</h1>
+  <p>How often each service answered in the last 24 hours, taken from the latency tests people ran here.</p>
+</div>
+
+<div class="status-line" id="status-line" role="status"><span class="spinner" aria-hidden="true"></span><div><b>Checking</b><span>Reading the last 24 hours.</span></div></div>
+
+<div id="uptime"></div>
+<div class="uptime-key hidden" id="uptime-key">
+  <span><i style="--c:var(--ok)"></i>90% or more answered</span>
+  <span><i style="--c:var(--ul);height:7px"></i>60 to 90%</span>
+  <span><i style="--c:var(--warn);height:4px"></i>Under 60%</span>
+  <span><i style="--c:var(--line)"></i>No runs that hour</span>
+</div>
+
+<div class="grid-2 section-sub">
+  <section>
+    <h2>This site</h2>
+    <ul class="fact-list">
+      <li>Running without a restart for<b id="site-up">not known</b></li>
+      <li>Figures from<b id="checked">not known</b></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Reading this page</h2>
+    <p>These are requests from visitors' own browsers, not from a monitoring company. A service that looks down here may be working perfectly and simply be blocked on the networks our visitors use.</p>
+    <p>For your own connection, <a href="/#latency">run the latency test</a>.</p>
+  </section>
+</div>

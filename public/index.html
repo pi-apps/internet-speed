@@ -1,196 +1,326 @@
 <!doctype html>
+<!-- The home page. server/routes/home.js fills in the marked places (shared
+     head, header and footer from server/site-nav.js) before it is sent. -->
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070d">
-<title>Internet Speed — Speed &amp; Latency Test for Pi Network</title>
-<meta name="description" content="Run a speed test and measure your latency to Google, Cloudflare, YouTube, GitHub and other major services. No signup, no plugins.">
+<meta name="theme-color" content="#fdfefe">
+<title>Internet Speed Test: Download, Upload, Ping &amp; Jitter — Internet Speed</title>
+<meta name="description" content="Free internet speed test. Measure download and upload speed, then your ping, jitter and failed requests to Google, Cloudflare, YouTube, GitHub and more. No signup, works in the Pi Browser.">
 <meta name="color-scheme" content="dark light">
-<link rel="canonical" href="/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Internet Speed — Speed &amp; Latency Test">
-<meta property="og:description" content="Measure your speed, then see how far you really are from the services you use every day.">
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-
-<link rel="stylesheet" href="/css/tokens.css">
-<link rel="stylesheet" href="/css/main.css">
-<link rel="stylesheet" href="/css/motion.css">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Internet Speed">
-<script type="module" src="/js/app.js"></script>
+<!--site:head-->
 </head>
 
 <body>
-<a class="skip" href="#test">Skip to the speed test</a>
-
-<header class="site-header" id="header">
-  <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
-  <div class="wrap header-inner">
-    <a class="brand" href="#test">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="none" stroke="var(--line-strong)" stroke-width="1.5"/>
-        <path d="M5 20 L11 20 L14 11 L18 25 L21 16 L27 16"
-              fill="none" stroke="var(--dl)" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round"/>
-        <circle class="pulse" cx="27" cy="16" r="3" fill="var(--dl)" opacity="0.35"/>
-      </svg>
-      <span>
-        <span data-brand-name>Internet Speed</span>
-        <span class="brand-sub">Speed &amp; latency</span>
-      </span>
-    </a>
-
-    <nav class="nav" id="nav" aria-label="Main menu">
-      <div class="nav-links">
-        <span class="nav-group">Measure</span>
-        <a href="#test"><i class="nav-dot" style="--c:var(--dl)"></i>Speed test</a>
-        <a href="#latency"><i class="nav-dot" style="--c:var(--lat)"></i>Latency</a>
-        <a href="#leaderboard"><i class="nav-dot" style="--c:var(--ul)"></i>Leaderboard</a>
-
-        <span class="nav-group">Results</span>
-        <a href="/stats"><i class="nav-dot" style="--c:var(--dl)"></i>Statistics</a>
-        <a href="/requirements"><i class="nav-dot" style="--c:var(--lat)"></i>Requirements</a>
-
-        <span class="nav-group">More</span>
-        <a href="/guide"><i class="nav-dot" style="--c:var(--ul)"></i>Guide &amp; FAQ</a>
-        <a href="/news"><i class="nav-dot" style="--c:var(--dl)"></i>News</a>
-        <a href="/about"><i class="nav-dot" style="--c:var(--lat)"></i>About</a>
-      </div>
-      <div class="drawer-extra">
-        <div class="drawer-account" id="drawer-account">
-          <span class="pi-glyph avatar" aria-hidden="true">π</span>
-          <div class="drawer-account-text">
-            <b id="drawer-account-name">Not signed in</b>
-            <span class="muted" id="drawer-account-note">Sign in with Pi to save your history and enter the leaderboard.</span>
-          </div>
-          <button class="btn btn-primary btn-sm" id="drawer-signin" type="button">Sign in</button>
-        </div>
-
-        <div class="drawer-section">
-          <span class="drawer-label">Appearance</span>
-          <div class="theme-grid" id="theme-grid"></div>
-        </div>
-        <div class="drawer-section">
-          <a class="btn btn-ghost hidden" data-network-link href="#" target="_blank" rel="noopener noreferrer">
-            <span class="pi-glyph" aria-hidden="true">π</span>
-            <span data-network-label>Open the Mainnet site</span>
-          </a>
-          <div class="drawer-legal">
-            <a href="/legal/terms">Terms</a>
-            <a href="/legal/privacy">Privacy</a>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <div class="header-tools">
-      <a class="btn btn-ghost btn-sm mainnet-btn hidden" data-network-link
-         href="#" target="_blank" rel="noopener noreferrer">
-        <span class="pi-glyph" aria-hidden="true">π</span>
-        <span class="mainnet-short" data-network-name>Mainnet</span>
-      </a>
-      <button class="btn btn-primary btn-sm pi-btn" id="pi-auth" type="button">
-        <span class="pi-glyph" aria-hidden="true">π</span><span id="pi-auth-label">Sign in</span>
-      </button>
-
-      <div class="theme-menu-wrap">
-        <button class="icon-btn theme-trigger" id="theme-toggle" type="button"
-                aria-label="Change theme" aria-haspopup="true" aria-expanded="false"
-                aria-controls="theme-menu">
-          <span class="trigger-swatch" id="trigger-swatch" aria-hidden="true"></span>
-        </button>
-        <div class="theme-menu" id="theme-menu" role="menu" aria-label="Theme" data-open="false"></div>
-      </div>
-
-      <button class="icon-btn burger" id="burger" type="button"
-              aria-label="Open menu" aria-expanded="false" aria-controls="nav">
-        <span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
-    </div>
-  </div>
-</header>
+<a class="skip" href="#main">Skip to the content</a>
+<!--site:header-->
 
 <main id="main">
-<section class="section hero" id="test">
-  <div class="wrap boot">
-
-    <div class="hero-head">
-     <div>
-      <span class="eyebrow">Speed &amp; latency</span>
-      <h1>See what your connection <em>actually</em> delivers.</h1>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1>How far are you from the internet?</h1>
       <p class="hero-lead">
-        Measure your speed, then find out how far you really are from the services
-        you use every day. No signup, no plugins, nothing to install.
+        On a screen, distance is time. Ping the services you use from this browser and see where
+        each one really sits, then check how much your line can carry.
       </p>
-      <div class="chips">
-        <span class="chip" id="chip-isp"><span class="dot"></span>Detecting your provider…</span>
-        <span class="chip" id="chip-ip">IP <b>—</b></span>
-        <span class="chip">Engine: OpenSpeedTest</span>
+
+      <div class="hero-result hidden" id="hero-result" role="status">
+        <div class="hero-result-value num"><span id="hero-median">0</span> <small>ms</small></div>
+        <p id="hero-verdict"></p>
+        <a href="#latency">See every service</a>
       </div>
 
-     </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" id="hero-start" type="button">Measure my distance</button>
+        <a class="btn btn-ghost btn-lg" href="#test">Test download speed</a>
+      </div>
 
-
-      <aside class="mainnet-banner hidden" id="mainnet-banner">
-        <span class="pi-glyph avatar" aria-hidden="true">π</span>
-        <div>
-          <b data-network-when="testnet" class="hidden">This is the Testnet version</b>
-          <b data-network-when="mainnet" class="hidden">This is the live Mainnet site</b>
-          <span class="muted hidden" data-network-when="testnet">Everything works the same, but any Pi involved is test Pi.</span>
-          <span class="muted hidden" data-network-when="mainnet">Real Pi is used here. Want to try things out safely first?</span>
-        </div>
-        <a class="btn btn-primary" data-network-link href="#" target="_blank" rel="noopener noreferrer">
-          <span data-network-label>Open the Mainnet site</span>
-        </a>
-      </aside>
+      <ul class="hero-facts">
+        <li id="chip-isp"><span class="dot"></span>Looking up your provider</li>
+        <li id="chip-ip"></li>
+      </ul>
     </div>
 
-    <div class="console spotlight" id="console" data-booting="false">
-      <div class="console-bar">
-        <span class="console-title" id="widget-status"><span class="dot"></span>Loading the test widget…</span>
-      </div>
+    <div class="hero-chart">
+      <div class="range" id="range"></div>
+      <p class="range-caption muted" id="range-caption" aria-live="polite">Run the latency test to see where each service really sits.</p>
+    </div>
+  </div>
+</section>
 
+<section class="section console-section" id="test" aria-labelledby="test-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="test-title">Speed test</h2>
+      <p>Download and upload, measured by moving real data for a few seconds. Pause other downloads first, or they will share the line.</p>
+    </div>
+
+    <div class="console" id="console" data-booting="false">
+      <div class="console-bar">
+        <span class="console-title" id="widget-status" role="status"><span class="dot busy"></span>Loading the test</span>
+        <p class="ost-credit">
+          Provided by <a href="https://openspeedtest.com" rel="noopener">OpenSpeedtest.com</a>
+        </p>
+      </div>
       <!-- OST Widget code start -->
       <div class="engine" id="widget" data-loaded="false">
         <div class="engine-placeholder">
-          <div class="skeleton" style="width:min(420px,70vw);height:14px"></div>
+          <span class="spinner" aria-hidden="true"></span>
           <p class="muted">
-            The widget loads from the OpenSpeedTest servers. If it takes more than
-            a few seconds, check your connection.
+            The test loads from the OpenSpeedTest servers. If nothing appears after
+            a few seconds, your network may be blocking them.
           </p>
         </div>
       </div>
-      <p class="ost-credit">
-        Provided by <a href="https://openspeedtest.com" rel="noopener">OpenSpeedtest.com</a>
-      </p>
       <!-- OST Widget code end -->
     </div>
-    <div class="card donate spotlight" id="donate">
-      <div class="donate-head">
-        <span class="pi-glyph avatar" aria-hidden="true">π</span>
+
+    <aside class="mainnet-banner hidden" id="mainnet-banner">
+      <span class="pi-glyph avatar" aria-hidden="true">π</span>
+      <div>
+        <b data-network-when="testnet" class="hidden">You are on the Testnet version</b>
+        <b data-network-when="mainnet" class="hidden">You are on the Mainnet site</b>
+        <span class="muted hidden" data-network-when="testnet">Everything works the same, but any Pi here is test Pi.</span>
+        <span class="muted hidden" data-network-when="mainnet">Pi sent here is real. The Testnet copy is there if you want to try things first.</span>
+      </div>
+      <a class="btn btn-ghost" data-network-link href="#" target="_blank" rel="noopener noreferrer">
+        <span data-network-label>Open the Mainnet site</span>
+      </a>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="latency" aria-labelledby="latency-title">
+  <div class="wrap">
+    <div class="section-head" data-rise>
+      <h2 id="latency-title">Latency, service by service</h2>
+      <p>
+        Speed is how much fits down the pipe. Latency is how long you wait for the first drop.
+        Opening one page takes dozens of round trips, so 200 ms is felt everywhere, whatever your
+        download speed says.
+      </p>
+    </div>
+
+    <div class="card panel" data-rise>
+      <div class="panel-bar">
         <div>
-          <h3 style="margin:0">Support this project</h3>
-          <p class="muted" style="margin:2px 0 0;font-size:var(--f-sm)">
-            The site is free and carries no ads. If it has been useful, a small
-            donation in Pi helps keep the server running.
-          </p>
+          <h3>Round trip from this browser</h3>
+          <p class="muted" id="ping-progress" role="status">Takes about ten seconds.</p>
         </div>
-        <span class="muted donate-totals" id="donate-totals"></span>
+        <div class="panel-actions">
+          <button class="btn btn-ghost btn-sm hidden" id="ping-stop" type="button">Stop</button>
+          <button class="btn btn-primary btn-sm" id="ping-start" type="button">Run latency test</button>
+        </div>
       </div>
 
-      <p class="donate-notice hidden" id="donate-notice"></p>
+      <ul class="probes" id="ping-list"></ul>
 
+      <div class="monitor-bar">
+        <div class="monitor-field">
+          <span class="drawer-label" id="monitor-label">Repeat automatically</span>
+          <div class="segment" id="monitor-presets" role="group" aria-labelledby="monitor-label">
+            <button type="button" data-value="0" aria-pressed="true">Off</button>
+            <button type="button" data-value="60" aria-pressed="false">1 min</button>
+            <button type="button" data-value="300" aria-pressed="false">5 min</button>
+            <button type="button" data-value="900" aria-pressed="false">15 min</button>
+          </div>
+        </div>
+        <span class="monitor-status muted" id="monitor-status"></span>
+      </div>
+
+      <div class="summary hidden" id="ping-summary">
+        <div class="summary-main">
+          <div>
+            <span class="summary-label">Median latency</span>
+            <div><span class="summary-value num" id="summary-median">0</span>
+              <span class="readout-unit">ms</span></div>
+          </div>
+          <div class="summary-grade" id="summary-grade" data-tone="" hidden>
+            <span class="grade-letter" id="grade-letter"></span>
+            <span class="grade-label">Connection grade</span>
+          </div>
+          <div class="summary-verdict" id="summary-verdict" data-tone=""></div>
+        </div>
+        <div class="summary-grid">
+          <div><span class="summary-label">Reachable</span><b id="summary-reach"></b></div>
+          <div><span class="summary-label">Closest</span><b id="summary-fastest"></b></div>
+          <div><span class="summary-label">Furthest</span><b id="summary-slowest"></b></div>
+          <div><span class="summary-label">Against everyone here</span><b id="summary-versus"></b></div>
+          <div><span class="summary-label">Jitter</span><b id="summary-jitter"></b></div>
+          <div><span class="summary-label">Failed requests</span><b id="summary-loss"></b></div>
+        </div>
+
+        <div class="usecases-wrap">
+          <h4>What this connection handles</h4>
+          <ul class="usecases" id="usecases"></ul>
+          <p class="muted usecases-note">Judged on latency, jitter and failed requests. Streaming and big downloads also need speed: <a href="/requirements">see how much</a>.</p>
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-primary btn-sm" id="share-result" type="button">Share result</button>
+          <button class="btn btn-ghost btn-sm" id="copy-result" type="button">Copy as text</button>
+          <a class="btn btn-quiet btn-sm" href="/account">Compare with earlier runs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-group" data-rise>
+      <details class="acc">
+        <summary>How to read these numbers</summary>
+        <div class="acc-body">
+          <ul>
+            <li><b data-tone="ok">Under 80 ms</b> feels immediate. Fine for competitive games and video calls.</li>
+            <li><b data-tone="warn">80 to 200 ms</b> is comfortable for browsing and streaming, and noticeable in fast games.</li>
+            <li><b data-tone="bad">Over 200 ms</b> makes pages feel slow even on a fast line, because every round trip costs.</li>
+          </ul>
+          <p><b>Jitter</b> is how much the round trip varies from one request to the next. Under 10 ms is excellent. Above 30 ms, calls and games feel uneven even when the median looks fine.</p>
+          <p><b>Failed requests</b> counts the ones that never came back from services that otherwise answered. A service that never answers at all is usually blocked on your network and is counted under "reachable" instead.</p>
+          <p>One slow service among fast ones usually means a poor route to that company, and there is little you can do about it. If everything is slow, start with your own connection: <a href="/guide">the guide</a> begins with the cheapest checks.</p>
+          <p class="muted">Light in fibre covers about 200 km per millisecond, and a round trip pays that twice. A server on another continent will never answer in 20 ms.</p>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>Why this is higher than the ping command</summary>
+        <div class="acc-body">
+          <p>
+            A browser cannot send the packets <code>ping</code> uses. Each measurement here is a real
+            HTTPS request for a tiny file on the service's own network, timed until it comes back.
+          </p>
+          <p>
+            The first request also pays for DNS, TCP and TLS, so it is thrown away. The later ones reuse
+            the open connection and land much closer to the true round trip. We report the fastest of those.
+          </p>
+          <p>
+            Comparing services with each other, or the same service over several days, works well.
+            Comparing the number with <code>ping</code> on a command line does not.
+          </p>
+          <p class="muted">The services receive an ordinary anonymous request for a small file, without cookies.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section delay" id="feel" aria-labelledby="feel-title">
+  <div class="wrap delay-grid">
+    <div data-rise>
+      <h2 id="feel-title">Feel the delay</h2>
+      <p>Move over the chart. The pale mark is your hand. The other one is what a server that far away would see.</p>
+      <label class="field" for="delay-range">Round trip</label>
+      <input type="range" id="delay-range" min="10" max="600" step="10" value="180">
+      <p class="delay-read"><b id="delay-value">180</b> ms</p>
+      <p class="delay-word" id="delay-word"></p>
+      <button class="btn btn-ghost btn-sm hidden" id="delay-mine" type="button">Use my result</button>
+      <p class="delay-cost">A page that needs 20 round trips spends <b class="num" id="delay-cost">3.6 s</b> just waiting.</p>
+    </div>
+    <div class="delay-pad" id="delay-pad" aria-hidden="true">
+      <svg class="dp-tether"><line/></svg>
+      <div class="dp-far"><span>The server</span></div>
+      <div class="dp-near"><span>You</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="leaderboard" aria-labelledby="board-heading">
+  <div class="wrap">
+    <div class="section-head" data-rise>
+      <h2 id="board-heading">Today's leaderboard</h2>
+      <p>
+        Sign in with Pi and your best latency run of the day is ranked. The score is the average
+        across every service that answered, so one lucky measurement will not win it.
+      </p>
+    </div>
+
+    <div class="account" id="account-banner" data-state="anon">
+      <span class="pi-glyph avatar" aria-hidden="true">π</span>
+      <div class="account-text">
+        <b id="account-title">Not signed in</b>
+        <span class="muted" id="account-note">Your runs stay in this browser. Sign in with Pi to keep them on your account and enter the leaderboard.</span>
+      </div>
+      <div class="account-actions">
+        <button class="btn btn-primary btn-sm" id="account-signin" type="button">Sign in with Pi</button>
+        <button class="btn btn-ghost btn-sm hidden" id="account-signout" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <div class="debug-panel hidden" id="auth-debug">
+      <div class="debug-head">
+        <b>What went wrong with sign-in</b>
+        <button class="btn btn-ghost btn-sm" id="auth-debug-copy" type="button">Copy</button>
+      </div>
+      <pre id="auth-debug-body"></pre>
+    </div>
+
+    <div class="card panel" id="leaderboard-panel" data-rise>
+      <div class="panel-bar">
+        <div>
+          <h3 id="board-title">Today</h3>
+          <p class="muted" id="board-note"></p>
+        </div>
+        <div class="panel-actions">
+          <div class="segment" id="board-days" role="group" aria-label="Day">
+            <button type="button" data-day="today" aria-pressed="true">Today</button>
+            <button type="button" data-day="yesterday" aria-pressed="false">Yesterday</button>
+          </div>
+        </div>
+      </div>
+
+      <ol class="board" id="board-list" data-arrive></ol>
+      <div class="board-empty" id="board-empty">Nobody has qualified yet today. Sign in and run the latency test to go first.</div>
+
+      <div class="reward-bar hidden" id="reward-bar">
+        <span class="pi-glyph avatar" aria-hidden="true">π</span>
+        <div class="reward-text">
+          <b id="reward-title">Daily reward</b>
+          <span class="muted" id="reward-note"></span>
+        </div>
+        <button class="btn btn-primary hidden" id="reward-claim" type="button">Claim reward</button>
+        <button class="btn btn-ghost hidden" id="board-share" type="button">Share standing</button>
+      </div>
+    </div>
+    <p class="after-panel"><a href="/leaderboard">Past winners and how ranking works</a></p>
+  </div>
+</section>
+
+<!--site:promo-->
+
+<section class="section after-section" aria-labelledby="read-title">
+  <div class="wrap read-grid">
+    <div data-rise>
+      <h2 id="read-title">Make sense of it</h2>
+      <ul class="read-list">
+        <li><a href="/requirements"><b>How much speed do you need?</b><span>Enter your numbers and see what they allow: calls, 4K, games, big downloads.</span><svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#arrow-right"/></svg></a></li>
+        <li><a href="/guide"><b>Fix slow internet, step by step</b><span>The free fixes first, and at the end what to tell your provider.</span><svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#arrow-right"/></svg></a></li>
+        <li><a href="/glossary"><b>Latency, jitter, Mbps in plain words</b><span>Every term a speed test shows you, in a sentence or two.</span><svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#arrow-right"/></svg></a></li>
+        <li><a href="/pi-network"><b>What signing in with Pi does</b><span>What is shared, how rewards are paid and how donations work.</span><svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#arrow-right"/></svg></a></li>
+      </ul>
+    </div>
+    <div id="latest-news" data-rise>
+      <h2>What changed lately</h2>
+      <div id="news-latest"></div>
+      <p class="after-panel"><a href="/news">All updates</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section after-section" id="donate" aria-labelledby="donate-title">
+  <div class="wrap support-grid">
+    <div data-rise>
+      <h2 id="donate-title">Keep it running</h2>
+      <p>The site is free and asks for nothing to be installed. If it saved you a phone call with your provider, a little Pi helps pay for the server.</p>
+      <p class="muted" id="donate-totals"></p>
+      <div id="donate-recent"></div>
+    </div>
+
+    <div class="card donate" data-rise>
+      <p class="donate-notice hidden" id="donate-notice"></p>
       <p class="ads-note muted hidden" id="ads-note"></p>
 
       <div class="donate-gate hidden" id="donate-gate">
-        <p class="muted" style="margin:0">
-          Donations come from your own Pi Wallet, so you have to be signed in first.
-        </p>
+        <p>Donations come from your own Pi Wallet, so you need to sign in first.</p>
         <button class="btn btn-primary" id="donate-signin" type="button">
           <span class="pi-glyph" aria-hidden="true">π</span> Sign in with Pi
         </button>
@@ -205,301 +335,32 @@
           <div class="segment" id="donate-presets" role="group" aria-label="Suggested amounts"></div>
         </div>
 
-        <label class="field" style="margin-top:var(--s3)">
-          <span>Message (sent with the transaction)</span>
-          <input id="donate-memo" type="text" placeholder="e.g. Thanks for the latency test!">
+        <label class="field donate-memo-field">
+          <span>Message</span>
+          <input id="donate-memo" type="text" placeholder="Thanks for the latency test!" aria-describedby="donate-memo-note">
         </label>
-        <p class="muted" id="donate-memo-count" style="font-size:var(--f-xs);margin:4px 0 0"></p>
-        <p class="muted" style="font-size:var(--f-xs);margin:2px 0 0">
-          This text travels with the payment as its memo, so it is visible when the
-          transaction is reviewed. Keep it short — wallets may shorten long messages.
-        </p>
+        <p class="muted field-note" id="donate-memo-note">Travels with the payment, so anyone who looks up the transaction can read it. <span class="num" id="donate-memo-count"></span></p>
 
-        <div class="button-row" style="margin-bottom:0">
-          <button class="btn btn-primary btn-lg" id="donate-send" type="button">Donate with Pi</button>
-        </div>
-
-        <p class="donate-status hidden" id="donate-status"></p>
+        <button class="btn btn-primary btn-lg" id="donate-send" type="button">Donate with Pi</button>
+        <p class="donate-status hidden" id="donate-status" role="status"></p>
       </div>
-
-      <div id="donate-recent"></div>
 
       <div class="mainnet-cta hidden" data-network-block data-network-only="testnet">
         <div>
-          <b>Prefer to donate on Mainnet?</b>
-          <span class="muted">This instance runs on Testnet, so donations here are test Pi.</span>
+          <b>Want to send real Pi?</b>
+          <span class="muted">This copy runs on Testnet, so donations here are test Pi.</span>
         </div>
-        <a class="btn btn-primary btn-lg" data-network-link href="#" target="_blank" rel="noopener noreferrer">
-          <span class="pi-glyph" aria-hidden="true">π</span>
+        <a class="btn btn-ghost" data-network-link href="#" target="_blank" rel="noopener noreferrer">
           <span data-network-label>Open the Mainnet site</span>
         </a>
       </div>
     </div>
-
   </div>
 </section>
-<section class="section" id="latency" data-reveal>
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">Reach</span>
-      <h2>Latency to major services</h2>
-      <p>
-        Speed tells you how much data fits down the pipe. Latency tells you how long
-        it takes to get there — and that is what you actually feel in games, video
-        calls, and every click on a website. A page load makes dozens of round trips
-        before it finishes, so 200 ms of latency costs you far more than the numbers
-        suggest.
-      </p>
-    </div>
-
-    <div class="card panel spotlight">
-      <div class="panel-bar">
-        <div>
-          <h3 style="margin:0">Round-trip time from your browser</h3>
-          <p class="muted" style="margin:4px 0 0;font-size:var(--f-sm)" id="ping-progress"></p>
-        </div>
-        <div class="panel-actions">
-          <button class="btn btn-primary btn-sm" id="ping-start" type="button">Run latency test</button>
-          <button class="btn btn-ghost btn-sm hidden" id="ping-stop" type="button">Stop</button>
-        </div>
-      </div>
-
-      <div class="monitor-bar">
-        <div class="monitor-field">
-          <span class="drawer-label" style="margin:0">Repeat automatically</span>
-          <div class="segment" id="monitor-presets" role="group" aria-label="Monitor interval">
-            <button type="button" data-value="0" aria-pressed="true">Off</button>
-            <button type="button" data-value="60">1 min</button>
-            <button type="button" data-value="300">5 min</button>
-            <button type="button" data-value="900">15 min</button>
-          </div>
-        </div>
-        <span class="monitor-status muted" id="monitor-status"></span>
-      </div>
-
-      <ul class="probes" id="ping-list"></ul>
-
-      <div class="summary hidden" id="ping-summary">
-        <div class="summary-main">
-          <div>
-            <div class="summary-label">Median latency</div>
-            <div><span class="summary-value num" id="summary-median">—</span>
-              <span class="readout-unit">ms</span></div>
-          </div>
-          <div class="summary-verdict" id="summary-verdict" data-tone="">—</div>
-        </div>
-        <div class="summary-grid">
-          <div><span class="summary-label">Reachable</span><b id="summary-reach">—</b></div>
-          <div><span class="summary-label">Closest</span><b id="summary-fastest">—</b></div>
-          <div><span class="summary-label">Furthest</span><b id="summary-slowest">—</b></div>
-          <div><span class="summary-label">Versus everyone here</span><b id="summary-versus">—</b></div>
-        </div>
-
-        <div class="button-row" style="margin-bottom:0">
-          <button class="btn btn-primary btn-sm" id="share-result" type="button">Share result</button>
-          <button class="btn btn-ghost btn-sm" id="copy-result" type="button">Copy as text</button>
-        </div>
-      </div>
-    </div>
-
-    <details class="acc" style="margin-top:var(--s4)">
-      <summary>How to read these numbers</summary>
-      <div class="acc-body">
-        <p>The colour of each result is a rough band, not a verdict:</p>
-        <ul>
-          <li><b style="color:var(--ok)">Under 80 ms</b> — everything feels immediate. Fine for competitive gaming and video calls.</li>
-          <li><b style="color:var(--ul)">80 to 200 ms</b> — comfortable for browsing and streaming; noticeable in fast-paced games.</li>
-          <li><b style="color:var(--warn)">Over 200 ms</b> — pages feel sluggish even when the connection is fast, because every round trip costs.</li>
-        </ul>
-        <p>A single slow service among fast ones usually points at routing or peering to that provider, not at your line. If everything is slow together, look at your own connection first — the troubleshooting guide below starts with the cheapest checks.</p>
-        <p class="muted">Distance sets a floor no provider can beat: light in fibre covers roughly 200 km per millisecond, and a round trip pays that twice. A server on another continent will never answer in 20 ms.</p>
-      </div>
-    </details>
-
-    <details class="acc">
-      <summary>How this is measured, and what the number really means</summary>
-      <div class="acc-body">
-        <p>
-          A browser cannot send ICMP packets, so this is not the same as <code>ping</code>
-          on the command line. Each probe is a real HTTPS request to a tiny file on the
-          target's own network, and we time how long it takes to come back.
-        </p>
-        <p>
-          That means the figure includes DNS, the TCP handshake, the TLS handshake and one
-          HTTP round trip — so it reads higher than a command-line ping, often by a good
-          margin. The first sample pays for all that setup and is thrown away; later samples
-          reuse the open connection and land much closer to the true round-trip time. We
-          report the fastest of those.
-        </p>
-        <p>
-          Comparing targets against each other, or watching the same target over days, is
-          meaningful and useful. Comparing the absolute number against <code>ping</code>
-          output is not.
-        </p>
-        <p class="muted">
-          Nothing is sent to these services beyond an ordinary anonymous request for a small
-          static file, with cookies and credentials switched off.
-        </p>
-      </div>
-    </details>
-  </div>
-</section>
-
-<section class="section" id="leaderboard" data-reveal>
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">Daily</span>
-      <h2>Leaderboard</h2>
-      <p>
-        Every signed-in run counts, and only your best one for the day is ranked.
-        The score is the average round-trip time across the services that answered,
-        so a low number means a genuinely fast route, not one lucky probe.
-      </p>
-    </div>
-
-    <div class="account" id="account-banner" data-state="anon">
-      <span class="pi-glyph avatar" aria-hidden="true">π</span>
-      <div class="account-text">
-        <b id="account-title">Not signed in</b>
-        <span class="muted" id="account-note">
-          Results are tied to this browser only. Sign in with Pi to keep them on your account
-          and to enter the daily leaderboard.
-        </span>
-      </div>
-      <div class="account-actions">
-        <button class="btn btn-primary btn-sm" id="account-signin" type="button">Sign in with Pi</button>
-        <button class="btn btn-ghost btn-sm hidden" id="account-signout" type="button">Sign out</button>
-      </div>
-    </div>
-
-    <div class="debug-panel hidden" id="auth-debug">
-      <div class="debug-head">
-        <b>Sign-in diagnostics</b>
-        <button class="btn btn-ghost btn-sm" id="auth-debug-copy" type="button">Copy</button>
-      </div>
-      <pre id="auth-debug-body"></pre>
-    </div>
-
-    <div class="card panel spotlight" id="leaderboard-panel">
-      <div class="panel-bar">
-        <div>
-          <h3 style="margin:0" id="board-title">Today</h3>
-          <p class="muted" style="margin:2px 0 0;font-size:var(--f-sm)" id="board-note"></p>
-        </div>
-        <div class="panel-actions">
-          <div class="segment" id="board-days" role="group" aria-label="Day">
-            <button type="button" data-day="today" aria-pressed="true">Today</button>
-            <button type="button" data-day="yesterday">Yesterday</button>
-          </div>
-        </div>
-      </div>
-
-      <ol class="board" id="board-list"></ol>
-
-      <div class="board-empty" id="board-empty">
-        No qualifying runs yet. Sign in with Pi and run the latency test to enter.
-      </div>
-
-      <div class="reward-bar hidden" id="reward-bar">
-        <span class="pi-glyph avatar" aria-hidden="true">π</span>
-        <div class="reward-text">
-          <b id="reward-title">Daily reward</b>
-          <span class="muted" id="reward-note"></span>
-        </div>
-        <button class="btn btn-primary hidden" id="reward-claim" type="button">Claim reward</button>
-        <button class="btn btn-ghost hidden" id="board-share" type="button">Share standing</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="latest-news" data-reveal>
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">Updates</span>
-      <h2>Latest news</h2>
-      <p>Changes to the site, and notes on how it measures things.</p>
-    </div>
-    <div id="news-latest"></div>
-    <div class="button-row">
-      <a class="btn btn-ghost btn-sm" href="/news">All updates</a>
-    </div>
-  </div>
-</section>
-
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <h4 data-brand-name>Internet Speed</h4>
-        <p style="font-size:var(--f-sm)" data-brand-tagline>Your real internet speed.</p>
-      </div>
-      <div>
-        <h4>Measure</h4>
-        <ul>
-          <li><a href="#test">Speed test</a></li>
-          <li><a href="#latency">Latency test</a></li>
-          <li><a href="#leaderboard">Leaderboard</a></li>
-          <li><a href="/stats">Statistics</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Learn</h4>
-        <ul>
-          <li><a href="/requirements">Speed requirements</a></li>
-          <li><a href="/guide">Troubleshooting guide</a></li>
-          <li><a href="/guide#faq">FAQ</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Technical</h4>
-        <ul>
-          <li><a href="/stats">Public statistics</a></li>
-          <li><a href="https://openspeedtest.com" rel="noopener">About OpenSpeedTest</a></li>
-          <li><a href="/api/health">Service status</a></li>
-          <li class="hidden" id="footer-admin"><a href="/admin">Admin dashboard</a></li>
-          <li class="hidden" data-network-block>
-            <a data-network-link href="#" target="_blank" rel="noopener noreferrer">
-              <span data-network-label>Open the Mainnet site</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-grid" style="margin-top:var(--s5)">
-      <div>
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="/legal/terms">Terms of Service</a></li>
-          <li><a href="/legal/privacy">Privacy Policy</a></li>
-          <li><a href="https://github.com/pi-apps/PiOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Open-source license</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <span>Speed engine: OpenSpeedTest — open source and free</span>
-      <span>We do not store your IP address.</span>
-      <span class="muted">build <span id="build-stamp" class="num">—</span></span>
-    </div>
-  </div>
-</footer>
+<!--site:footer-->
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"What is the difference between megabits and megabytes?","acceptedAnswer":{"@type":"Answer","text":"Connection speed is measured in megabits per second and file sizes in megabytes. One megabyte is eight megabits."}},
-    {"@type":"Question","name":"Why is browser latency higher than command-line ping?","acceptedAnswer":{"@type":"Answer","text":"A browser cannot send ICMP packets, so each probe is a full HTTPS request including DNS, TCP, TLS and one HTTP round trip, which costs extra milliseconds."}},
-    {"@type":"Question","name":"Why is my speed lower than what I pay for?","acceptedAnswer":{"@type":"Answer","text":"Advertised speed is a ceiling for the line. Wi-Fi, the router, other devices and network congestion all take a share of it."}}
-  ]
-}
-</script>
 </body>
 </html>

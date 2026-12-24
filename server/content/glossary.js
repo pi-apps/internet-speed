@@ -1,0 +1,78 @@
+// Terms for /glossary. Each entry renders as a visible definition and as a
+// schema.org DefinedTerm, so the structured data always matches the page.
+export const GLOSSARY = [
+  {
+    group: 'Speed',
+    terms: [
+      { id: 'bandwidth', name: 'Bandwidth',
+        description: 'The maximum amount of data a connection can carry per second. It is the size of the pipe, not how fast any one packet travels.' },
+      { id: 'throughput', name: 'Throughput',
+        description: 'The amount of data that actually gets through per second during a transfer. It is always at or below bandwidth, because protocol overhead, Wi-Fi and congestion take a share.' },
+      { id: 'download-speed', name: 'Download speed',
+        description: 'How fast data reaches you from the internet. It decides how quickly pages, videos and files arrive.' },
+      { id: 'upload-speed', name: 'Upload speed',
+        description: 'How fast data leaves your device. It matters for video calls, sending files, backups to the cloud and live streaming. Many home connections upload far slower than they download.' },
+      { id: 'mbps', name: 'Mbps (megabits per second)',
+        description: 'The unit connection speed is sold and measured in. Eight megabits make one megabyte, so a 100 Mbps line moves at most about 12.5 MB of a file per second.' },
+      { id: 'mb-s', name: 'MB/s (megabytes per second)',
+        description: 'The unit download managers and file copies usually show. Divide a Mbps figure by eight to compare the two.' },
+    ],
+  },
+  {
+    group: 'Responsiveness',
+    terms: [
+      { id: 'latency', name: 'Latency',
+        description: 'How long data takes to make a trip across the network. Low latency is what makes a connection feel instant in games, calls and every click, whatever its speed.' },
+      { id: 'ping', name: 'Ping',
+        description: 'Common shorthand for latency, named after the command-line tool that measures it. Browsers cannot send real ping packets, so web tools like this one time small HTTPS requests instead.' },
+      { id: 'rtt', name: 'Round-trip time (RTT)',
+        description: 'The time for a request to reach a server and the reply to come back. Latency figures, including the ones on this site, are round-trip times.' },
+      { id: 'jitter', name: 'Jitter',
+        description: 'How much latency varies from one moment to the next. High jitter makes calls choppy and games feel inconsistent even when the average latency looks fine. Under 10 ms is excellent; above 30 ms is noticeable.' },
+      { id: 'packet-loss', name: 'Packet loss',
+        description: 'The share of data packets that never arrive and have to be sent again or are dropped. Even 1 to 2 percent causes stutter in calls and rubber-banding in games.' },
+      { id: 'bufferbloat', name: 'Bufferbloat',
+        description: 'Latency that shoots up while the line is busy, because a router queues too much data. A connection with good idle ping but terrible ping during a download usually has bufferbloat; Smart Queue Management (SQM) on the router fixes it.' },
+    ],
+  },
+  {
+    group: 'How the internet connects',
+    terms: [
+      { id: 'isp', name: 'ISP (internet service provider)',
+        description: 'The company that connects your home or phone to the internet. Its network and its links to other networks decide much of your latency.' },
+      { id: 'asn', name: 'ASN (autonomous system number)',
+        description: 'The number that identifies a network on the internet, such as your ISP or a cloud provider. Tests show it to identify which network you are actually on.' },
+      { id: 'peering', name: 'Peering',
+        description: 'A direct connection between two networks so their traffic does not take a longer path through others. Poor peering is the usual reason one service is slow while everything else is fast.' },
+      { id: 'cdn', name: 'CDN (content delivery network)',
+        description: 'A network of servers spread around the world that keeps copies of websites and video close to users. Services behind a good CDN answer quickly almost everywhere.' },
+      { id: 'dns', name: 'DNS',
+        description: 'The system that turns a name like example.com into an address computers can reach. A slow DNS resolver adds delay to the first visit to every site.' },
+      { id: 'tls', name: 'TLS handshake',
+        description: 'The exchange that sets up an encrypted HTTPS connection. It costs one or two extra round trips the first time you connect to a server, which is why the first sample of a latency test is discarded.' },
+      { id: 'cgnat', name: 'CGNAT',
+        description: 'Carrier-grade NAT: many customers share one public IP address. It can break hosting and some online games, and is why your IP may not be unique to you.' },
+      { id: 'ipv6', name: 'IPv6',
+        description: 'The newer version of internet addressing, with enough addresses for every device. It avoids NAT and can give a more direct route to some services.' },
+    ],
+  },
+  {
+    group: 'At home',
+    terms: [
+      { id: 'wifi-bands', name: 'Wi-Fi bands (2.4, 5 and 6 GHz)',
+        description: '2.4 GHz reaches further but is slow and crowded; 5 GHz is faster over shorter distances; 6 GHz (Wi-Fi 6E and 7) is fastest and least crowded but has the shortest range.' },
+      { id: 'mesh', name: 'Mesh Wi-Fi',
+        description: 'Several access points that work as one network to cover a larger home. Wired backhaul between the points keeps speed and latency far better than a wireless one.' },
+      { id: 'ethernet', name: 'Ethernet',
+        description: 'A wired network connection. It gives the most stable speed and the lowest jitter, so it is the fair way to check what your line really delivers.' },
+      { id: 'vpn', name: 'VPN',
+        description: 'A service that sends your traffic through its own server. It adds the time to reach that server to every request, so latency nearly always rises.' },
+      { id: 'ftth', name: 'Fibre (FTTH)',
+        description: 'Fibre to the home: optical fibre all the way into the building. It offers the highest speeds and lowest latency of the fixed-line technologies.' },
+      { id: '5g', name: '5G and 4G (LTE)',
+        description: 'Mobile networks. 5G can rival fixed lines on speed, but both depend heavily on signal strength and how busy the cell is, so results change from minute to minute.' },
+    ],
+  },
+];
+
+export const ALL_TERMS = GLOSSARY.flatMap((g) => g.terms);

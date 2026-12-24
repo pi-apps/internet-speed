@@ -4,11 +4,8 @@ import rateLimit from 'express-rate-limit';
 import site from '../../config/site.config.js';
 import { get as setting } from '../settings.js';
 import { requireAdmin } from '../util/auth-token.js';
-import {
-  a2uConfigured, createA2UPayment, submitA2UPayment, completeA2UPayment,
-  describeA2UError, settleIncompleteServerPayments,
-} from '../util/a2u.js';
-import { leaderboard, recordReward, rewardForDay, recentRewards, beginClaim, getUser } from '../db.js';
+import { a2uConfigured } from '../util/a2u.js';
+import { leaderboard, rewardForDay, recentRewards, getUser } from '../db.js';
 import { dayKey, dayRange, today, lastCompletedDay, isClaimable } from '../util/period.js';
 import { currentSession } from './auth.js';
 import { startPayout } from '../payout.js';
@@ -36,6 +33,7 @@ export function boardFor(day, limit = setting('rewards.leaderboardSize')) {
     from,
     to: cutoff,
     minReachable: setting('rewards.minReachable'),
+    minLatency: setting('rewards.minLatencyMs'),
     limit,
   });
 }
@@ -53,7 +51,9 @@ router.get('/leaderboard', (req, res) => {
   const requested = typeof req.query.day === 'string' ? req.query.day : today();
   const day = /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : today();
 
-  const rows = boardFor(day);
+  // Everyone who qualified, so a signed-in visitor outside the published
+  // rows still learns where they stand.
+  const rows = boardFor(day, 1000);
   const session = currentSession(req);
   const winner = rows[0] || null;
   const reward = rewardForDay(day);
@@ -68,12 +68,16 @@ router.get('/leaderboard', (req, res) => {
     lastCompletedDay: lastCompletedDay(),
     settled,
     frozenAt: rewardForDay(day)?.paid_at || null,
-    entries: rows.map(publicRow),
+    ranked: rows.length,
+    entries: rows.slice(0, setting('rewards.leaderboardSize')).map(publicRow),
     you: session
       ? {
           username: session.username,
           rank: rows.findIndex((r) => r.user_id === session.user_id) + 1 || null,
           isWinner,
+          score: rows.find((r) => r.user_id === session.user_id)?.score ?? null,
+          behind: gapAhead(rows, session.user_id),
+          excluded: Boolean(getUser(session.user_id)?.excluded),
           canReceivePayments: (getUser(session.user_id)?.scopes || '').includes('wallet_address'),
         }
       : null,
@@ -89,10 +93,44 @@ router.get('/leaderboard', (req, res) => {
         setting('rewards.mode') === 'winner-claims' &&
         isWinner &&
         isClaimable(day) &&
-        !reward,
+        (!reward || reward.status === 'failed'),
       claimableFrom: settled ? null : lastCompletedDay(),
     },
   });
+});
+
+/** Milliseconds between someone and the place above them. */
+function gapAhead(rows, userId) {
+  const i = rows.findIndex((r) => r.user_id === userId);
+  return i > 0 ? Math.round((rows[i].score - rows[i - 1].score) * 10) / 10 : null;
+}
+
+const ARCHIVE_DAYS = 14;
+let archive = { at: 0, key: '', items: [] };
+
+// Winners of the last two weeks. Finished days barely change, so this is
+// worked out at most once a minute.
+router.get('/archive', (req, res) => {
+  if (Date.now() - archive.at > 60_000 || archive.key !== today()) {
+    const start = dayRange(today()).from;
+    const items = [];
+    for (let i = 1; i <= ARCHIVE_DAYS; i += 1) {
+      const day = dayKey(start - i * 86_400_000 + 1000);
+      const winner = boardFor(day, 1)[0];
+      const reward = rewardForDay(day);
+      const paid = reward?.status === 'paid';
+      if (!winner && !paid) continue;
+      items.push({
+        day,
+        username: paid ? reward.username : winner.username,
+        score: paid ? reward.score : winner.score,
+        paid: paid ? { amount: reward.amount, txid: reward.txid } : null,
+      });
+    }
+    archive = { at: Date.now(), key: today(), items };
+  }
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json({ items: archive.items });
 });
 
 router.post('/claim', claimLimit, asyncRoute(async (req, res) => {
@@ -123,29 +161,10 @@ router.post('/claim', claimLimit, asyncRoute(async (req, res) => {
     return res.status(403).json({ error: 'You are not the winner for that day.' });
   }
 
-  const existing = rewardForDay(requested);
-  if (existing && existing.status === 'paid') {
-    return res.status(409).json({ error: 'That reward has already been paid.' });
-  }
-  if (existing && existing.status === 'processing') {
-    return res.status(409).json({ error: 'That reward is already being processed.' });
-  }
-
-  recordReward({
-    day: requested,
-    userId: winner.user_id,
-    username: winner.username,
-    score: winner.score,
-    amount: setting('rewards.amount'),
-    memo: setting('rewards.memo'),
-    status: existing ? existing.status : 'pending',
-  });
-
-  if (!beginClaim(requested, winner.user_id)) {
-    return res.status(409).json({ error: 'That reward is already being processed.' });
-  }
-
-  const started = startPayout({
+  // startPayout takes the claim lock itself. Taking it here as well made the
+  // second attempt inside startPayout fail, so every claim answered 409 and
+  // left the reward stuck in "processing".
+  const result = startPayout({
     day: requested,
     winner,
     amount: setting('rewards.amount'),
@@ -153,8 +172,14 @@ router.post('/claim', claimLimit, asyncRoute(async (req, res) => {
     by: session.username,
   });
 
-  if (!started) {
-    return res.status(409).json({ error: 'That reward is already being processed.' });
+  if (!result.started) {
+    const error =
+      result.reason === 'paid'
+        ? 'That reward has already been paid.'
+        : result.reason === 'other-winner'
+          ? 'A payout for that day was already started for another account. An administrator needs to look at it.'
+          : 'That reward is already being processed.';
+    return res.status(409).json({ error });
   }
 
   res.status(202).json({

@@ -5,10 +5,12 @@ const SALT = process.env.HASH_SALT || crypto.randomBytes(16).toString('hex');
 const COOKIE = 'ts_cid';
 const YEAR = 365 * 24 * 60 * 60 * 1000;
 
+// req.ip already honours the "trust proxy" setting: it walks X-Forwarded-For
+// from the right and stops at the first address that is not a trusted proxy.
+// Reading the header directly would take its left-most entry, which the
+// visitor writes themselves, so any client could claim any address.
 export function clientIp(req) {
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.length) return xff.split(',')[0].trim();
-  return (req.ip || req.socket?.remoteAddress || '').replace('::ffff:', '');
+  return (req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
 }
 
 export const hashIp = (ip) =>

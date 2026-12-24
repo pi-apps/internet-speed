@@ -9,12 +9,12 @@ export async function loadLatestNews(limit = 3) {
   try {
     data = await api(`/api/news?limit=${limit}`);
   } catch {
-    section?.classList.add('hidden');
+    if (section) section.innerHTML = '<h2>What changed lately</h2><p>Nothing has been posted yet. News about the site and the daily reward will appear here.</p>';
     return;
   }
 
   if (!data.items?.length) {
-    section?.classList.add('hidden');
+    if (section) section.innerHTML = '<h2>What changed lately</h2><p>Nothing has been posted yet. News about the site and the daily reward will appear here.</p>';
     return;
   }
 

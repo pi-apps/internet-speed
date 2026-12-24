@@ -46,11 +46,16 @@ export class PingRunner extends EventTarget {
   async probeTarget(target) {
     const timings = [];
     let reachable = false;
+    let sent = 0;
+    let lost = 0;
 
     for (let i = 0; i < this.samples; i++) {
       if (this.aborted) break;
       const ms = await this.probeOnce(target.url);
-      if (ms !== null) {
+      sent += 1;
+      if (ms === null) {
+        lost += 1;
+      } else {
         reachable = true;
         if (i > 0) timings.push(ms);
       }
@@ -67,6 +72,9 @@ export class PingRunner extends EventTarget {
       spread: timings.length > 1
         ? Math.round((Math.max(...timings) - Math.min(...timings)) * 10) / 10
         : null,
+      jitter: jitterOf(timings),
+      sent,
+      lost,
     };
   }
 
@@ -93,6 +101,15 @@ export class PingRunner extends EventTarget {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Mean absolute difference between consecutive samples: the usual way to
+// express jitter (RFC 3550 smooths the same quantity over time).
+export function jitterOf(timings) {
+  if (!timings || timings.length < 2) return null;
+  let sum = 0;
+  for (let i = 1; i < timings.length; i++) sum += Math.abs(timings[i] - timings[i - 1]);
+  return Math.round((sum / (timings.length - 1)) * 10) / 10;
+}
 
 export class Monitor {
   constructor(runFn) {
