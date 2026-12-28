@@ -2,22 +2,40 @@ import { $, $$ } from './util.js';
 
 const KEY = 'ng-theme';
 
+// Swatch: page, brand field, signal. `bg` tints the browser bar.
 export const THEMES = [
-  { id: 'neon',      name: 'Neon',      bg: '#05070d', swatch: ['#00f5d4', '#ff2e97', '#ffd23f'] },
-  { id: 'synthwave', name: 'Synthwave', bg: '#0c0620', swatch: ['#45e0ff', '#ff5cc3', '#ffb648'] },
-  { id: 'toxic',     name: 'Toxic',     bg: '#060a06', swatch: ['#a3ff4f', '#00e5ff', '#ffc400'] },
-  { id: 'daylight',  name: 'Daylight',  bg: '#eef2f5', swatch: ['#00786a', '#c2185b', '#a8480a'] },
+  { id: 'daylight',  name: 'Day',    bg: '#ffffff', swatch: ['#eaefff', '#2130e0', '#ff7a4f'] },
+  { id: 'neon',      name: 'Night',  bg: '#0b0f24', swatch: ['#0b0f24', '#3748d8', '#ff8259'] },
+  { id: 'synthwave', name: 'Dusk',   bg: '#1f1226', swatch: ['#1f1226', '#9a3b6b', '#ffb36b'] },
+  { id: 'toxic',     name: 'Aurora', bg: '#071a1c', swatch: ['#071a1c', '#198671', '#ffd166'] },
 ];
 
 const byId = (id) => THEMES.find((t) => t.id === id);
 
+// Switch themes with a circular reveal from the swatch that was clicked, where the
+// browser supports view transitions and the user has not asked for reduced motion.
+function applyFrom(id, event) {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'off';
+  if (!document.startViewTransition || reduce || root.dataset.theme === id) return apply(id);
+
+  const target = event?.target?.closest?.('.theme-option');
+  const rect = target?.getBoundingClientRect();
+  const x = event?.clientX || (rect ? rect.left + rect.width / 2 : innerWidth / 2);
+  const y = event?.clientY || (rect ? rect.top + rect.height / 2 : 0);
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty('--vt-x', `${x}px`);
+  root.style.setProperty('--vt-y', `${y}px`);
+  root.style.setProperty('--vt-r', `${radius}px`);
+  root.classList.add('vt-theme');
+
+  const transition = document.startViewTransition(() => apply(id));
+  transition.finished.finally(() => root.classList.remove('vt-theme'));
+}
+
 export function initTheme() {
-  const saved = localStorage.getItem(KEY);
-  const initial = byId(saved)
-    ? saved
-    : matchMedia('(prefers-color-scheme: light)').matches
-      ? 'daylight'
-      : 'neon';
+  // fx-preload.js already chose the theme before the first paint.
+  const initial = document.documentElement.dataset.theme || 'daylight';
 
   apply(initial, { persist: false });
   buildMenu();
@@ -34,16 +52,14 @@ function apply(id, { persist = true } = {}) {
   );
 
   const trigger = $('#trigger-swatch');
-  if (trigger) trigger.innerHTML = theme.swatch.map((c) => `<i style="background:${c}"></i>`).join('');
+  if (trigger) theme.swatch.forEach((c, i) => trigger.style.setProperty(`--sw-${i + 1}`, c));
   $('#theme-toggle')?.setAttribute('aria-label', `Theme: ${theme.name}. Change theme`);
   document.dispatchEvent(new CustomEvent('theme:changed', { detail: { theme: theme.id } }));
 }
 
 const optionMarkup = (t) => `<button class="theme-option" type="button" role="menuitemradio"
     aria-checked="false" data-theme="${t.id}">
-    <span class="theme-swatch" style="--sw-bg:${t.bg}">
-      ${t.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}
-    </span>
+    <span class="theme-swatch" style="${t.swatch.map((c, i) => `--sw-${i + 1}:${c}`).join(';')}"></span>
     <span class="theme-name">${t.name}</span>
   </button>`;
 
@@ -57,7 +73,7 @@ function buildMenu() {
   if (!menu || !button) {
     document.addEventListener('click', (e) => {
       const option = e.target.closest('.theme-option');
-      if (option) apply(option.dataset.theme);
+      if (option) applyFrom(option.dataset.theme, e);
     });
     return;
   }
@@ -105,8 +121,8 @@ function buildMenu() {
   function onOptionClick(e) {
     const option = e.target.closest('.theme-option');
     if (!option) return;
-    apply(option.dataset.theme);
     close();
+    applyFrom(option.dataset.theme, e);
   }
 
   apply(document.documentElement.dataset.theme, { persist: false });

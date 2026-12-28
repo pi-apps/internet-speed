@@ -1,0 +1,39 @@
+<div class="section-head">
+  <h1>Statistics</h1>
+  <p>What everyone who tests here sees, averaged over the last 30 days. Looking for your own runs? They are under <a href="/account">My results</a>.</p>
+</div>
+
+<div class="blank hidden" id="stats-off">
+  <h2>Statistics are switched off</h2>
+  <p>The people who run this copy of the site have turned public figures off, or the server is not answering.</p>
+</div>
+
+<div id="stats">
+  <div class="figures" id="stats-cards" data-figures></div>
+
+  <h2 class="section-sub">Latency by service</h2>
+  <p>Closest first. When few requests are answered, the service is usually blocked on many of our visitors' networks.</p>
+  <div class="table-scroll" id="target-wrap">
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">Average</th><th scope="col">Best</th><th scope="col">Answered</th><th scope="col">Measurements</th></tr></thead>
+      <tbody id="target-body"></tbody>
+    </table>
+  </div>
+  <div class="chart-empty hidden" id="target-empty">Nobody has measured anything in the last 30 days.</div>
+  <p class="after-panel"><a href="/status">See the last 24 hours, hour by hour</a></p>
+
+  <h2 class="section-sub">Latency through the day</h2>
+  <p>In your own time zone, over the last week. When the evening bars climb, the network is busy and your line is fine.</p>
+  <div id="hourly"></div>
+  <div class="chart-empty hidden" id="hourly-empty">Not enough runs this week to draw this.</div>
+
+  <h2 class="section-sub">Providers compared</h2>
+  <p>Fastest first. Providers with fewer than three runs are left out.</p>
+  <div class="table-scroll" id="isp-wrap">
+    <table>
+      <thead><tr><th scope="col">Provider</th><th scope="col">Average</th><th scope="col">Runs</th></tr></thead>
+      <tbody id="isp-body"></tbody>
+    </table>
+  </div>
+  <div class="chart-empty hidden" id="isp-empty">Not enough runs to compare providers yet.</div>
+</div>

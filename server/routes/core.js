@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { publicConfig } from '../../config/site.config.js';
 import { get as setting } from '../settings.js';
+import { activeTargets, targetNames } from '../targets.js';
 import { clientIp, lookupGeo, isPrivate } from '../util/net.js';
 
 const router = Router();
@@ -27,6 +28,16 @@ router.get('/config', (req, res) => {
   res.json({
     ...base,
     build,
+    brand: {
+      ...base.brand,
+      tagline: setting('brand.tagline'),
+      email: setting('brand.email'),
+      telegram: setting('brand.telegram'),
+    },
+    pingTargets: activeTargets(),
+    // Names for services that were switched off but still appear in old runs.
+    targetNames: targetNames(),
+    ping: { ...base.ping, samples: setting('ping.samples'), timeoutMs: setting('ping.timeoutMs') },
     features: {
       ...base.features,
       saveResults: Boolean(setting('features.saveResults')),
@@ -43,6 +54,10 @@ router.get('/config', (req, res) => {
     rewards: {
       ...base.rewards,
       enabled: Boolean(setting('rewards.enabled')),
+      mode: setting('rewards.mode'),
+      minLatencyMs: setting('rewards.minLatencyMs'),
+      claimWindowDays: setting('rewards.claimWindowDays'),
+      dayOffsetMinutes: setting('rewards.dayOffsetMinutes'),
       amount: setting('rewards.amount'),
       minReachable: setting('rewards.minReachable'),
       leaderboardSize: setting('rewards.leaderboardSize'),

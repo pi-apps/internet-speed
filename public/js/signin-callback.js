@@ -15,7 +15,7 @@ function finish(headline, text, { ok = false, detail = null } = {}) {
     debugPanel.classList.remove('hidden');
   }
   if (ok) {
-    const back = sessionStorage.getItem('pi_return_to') || '/#history';
+    const back = sessionStorage.getItem('pi_return_to') || '/account';
     sessionStorage.removeItem('pi_return_to');
     setTimeout(() => location.replace(back.startsWith('/') ? back : '/'), 1200);
   }

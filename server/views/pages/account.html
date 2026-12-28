@@ -1,0 +1,62 @@
+<div class="section-head">
+  <h1>My results</h1>
+  <p>Every latency run you have made, how they compare with everyone else's, and the connection behind them.</p>
+</div>
+
+<div class="account" id="account-banner" data-state="anon">
+  <span class="pi-glyph avatar" aria-hidden="true">π</span>
+  <div class="account-text">
+    <b id="account-title">Not signed in</b>
+    <span class="muted" id="account-note">Your runs are tied to this browser. Sign in with Pi to keep them on your account and enter the leaderboard.</span>
+  </div>
+  <div class="account-actions">
+    <button class="btn btn-primary btn-sm" id="account-signin" type="button">Sign in with Pi</button>
+    <button class="btn btn-ghost btn-sm hidden" id="account-signout" type="button">Sign out</button>
+  </div>
+</div>
+
+<div class="blank hidden" id="results-empty">
+  <h2>Nothing measured yet</h2>
+  <p>Your first latency test will appear here. It takes about ten seconds.</p>
+  <a class="btn btn-primary" href="/#latency">Run the latency test</a>
+</div>
+
+<div class="hidden" id="results">
+  <div class="figures" id="figures" data-figures></div>
+
+  <h2 class="section-sub">Your latency over time</h2>
+  <p>Each point is the median of one run. Lower is better.</p>
+  <div id="trend"></div>
+  <div class="chart-empty hidden" id="trend-empty">Run the test once more and a trend will appear here.</div>
+
+  <h2 class="section-sub">You against everyone</h2>
+  <p>If one service is slow for you but not for others, the route is to blame. If all of them are, look at your own line first.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">You</th><th scope="col">Everyone</th><th scope="col">Difference</th><th scope="col">Answered</th></tr></thead>
+      <tbody id="services-body"></tbody>
+    </table>
+  </div>
+
+  <h2 class="section-sub">Every run</h2>
+  <div class="runs" id="runs" data-arrive></div>
+  <div class="button-row">
+    <button class="btn btn-ghost btn-sm hidden" id="runs-more" type="button">Show more</button>
+    <a class="btn btn-ghost btn-sm" href="/api/runs/mine.csv" download>Download as CSV</a>
+    <button class="btn btn-danger btn-sm" id="history-clear" type="button">Delete my runs</button>
+  </div>
+</div>
+
+<div class="grid-2 section-sub">
+  <section>
+    <h2>This connection</h2>
+    <ul class="fact-list" id="conn-info"><li>Looking it up<b></b></li></ul>
+  </section>
+  <section>
+    <h2>Today</h2>
+    <ul class="fact-list" id="standing"></ul>
+    <p class="after-panel"><a href="/leaderboard">Open the leaderboard</a></p>
+    <h3 class="h4">Why results change</h3>
+    <p>Speed is a range, not a number. Wi-Fi, other devices, the hour of the day and the distance to the server all move it. For a figure to take to your provider, test over a cable, at a quiet hour, with nothing else running.</p>
+  </section>
+</div>

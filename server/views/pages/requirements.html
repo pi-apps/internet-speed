@@ -1,0 +1,49 @@
+<div class="section-head">
+    <h1>How much speed do you need?</h1>
+    <p>Less than most plans sell. Put your download speed in and see what it covers.</p>
+  </div>
+
+    
+
+    <div class="speed-panel">
+      <div class="speed-input-row">
+        <label class="field speed-field">
+          <span>Your download speed (Mbps)</span>
+          <input id="speed-input" type="number" min="0" step="1" value="50" inputmode="decimal">
+        </label>
+        <div class="segment" id="speed-presets" role="group" aria-label="Common speeds">
+          <button type="button" data-value="5" aria-pressed="false">5</button>
+          <button type="button" data-value="25" aria-pressed="false">25</button>
+          <button type="button" data-value="50" aria-pressed="true">50</button>
+          <button type="button" data-value="100" aria-pressed="false">100</button>
+          <button type="button" data-value="500" aria-pressed="false">500</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h2 class="h3">What it covers</h2>
+        <div id="capability-list"></div>
+      </div>
+
+      <div>
+        <h2 class="h3">How long downloads take</h2>
+        <div id="download-times"></div>
+
+        <div class="any-size">
+          <h3>Any file size</h3>
+          <div class="grid-2">
+            <label class="field"><span>File size</span>
+              <input id="calc-size" type="number" min="0" value="700" inputmode="decimal"></label>
+            <label class="field"><span>Unit</span>
+              <select id="calc-unit">
+                <option value="mb">Megabytes</option>
+                <option value="gb">Gigabytes</option>
+              </select>
+            </label>
+          </div>
+          <p class="calc-result" id="calc-result" role="status"></p>
+        </div>
+      </div>
+    </div>

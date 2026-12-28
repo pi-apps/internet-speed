@@ -45,11 +45,9 @@ function onCooldown(placement) {
   return at ? Date.now() - at < (cfg.cooldownSeconds || 0) * 1000 : false;
 }
 
-export async function runAdGate(placement, { label } = {}) {
+export async function runAdGate(placement, { label, type = 'interstitial' } = {}) {
   if (!ads.enabled || !ads.supported) return { proceed: true, shown: false, reason: ads.reason };
   if (onCooldown(placement)) return { proceed: true, shown: false, reason: 'cooldown' };
-
-  const type = pi.signedIn ? 'rewarded' : 'interstitial';
 
   try {
     const ready = await window.Pi.Ads.isAdReady(type);

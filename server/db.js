@@ -120,6 +120,16 @@ CREATE TABLE IF NOT EXISTS settings (
   updated_at INTEGER NOT NULL,
   updated_by TEXT
 );
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
+  at      INTEGER NOT NULL,
+  actor   TEXT,
+  area    TEXT NOT NULL,   -- settings | services | users | rewards | news | runs | system
+  action  TEXT NOT NULL,   -- one plain sentence
+  detail  TEXT             -- JSON, for example { before, after }
+);
+CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at DESC);
 `);
 
 const runColumns = db.prepare(`PRAGMA table_info(runs)`).all().map((c) => c.name);
@@ -129,6 +139,13 @@ if (!runColumns.includes('user_id')) {
 }
 if (!runColumns.includes('duration_ms')) {
   db.exec(`ALTER TABLE runs ADD COLUMN duration_ms INTEGER`);
+}
+
+const userColumns = db.prepare(`PRAGMA table_info(users)`).all().map((c) => c.name);
+if (!userColumns.includes('scopes')) db.exec(`ALTER TABLE users ADD COLUMN scopes TEXT`);
+if (!userColumns.includes('excluded')) {
+  // 1 keeps the account and its history but takes it off every leaderboard.
+  db.exec(`ALTER TABLE users ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0`);
 }
 
 const stmt = {
@@ -317,7 +334,10 @@ const donationStmt = {
       amount     = COALESCE(excluded.amount, donations.amount),
       memo       = COALESCE(excluded.memo, donations.memo),
       txid       = COALESCE(excluded.txid, donations.txid),
-      status     = excluded.status,
+      -- A completed donation is final. A late cancel or a failed retry of
+      -- /complete must never turn it back into something else.
+      status     = CASE WHEN donations.status = 'completed' THEN donations.status
+                        ELSE excluded.status END,
       network    = COALESCE(excluded.network, donations.network),
       note       = COALESCE(excluded.note, donations.note),
       updated_at = excluded.updated_at`),
@@ -362,7 +382,8 @@ const rewardStmt = {
     FROM (
       SELECT r.user_id                                          AS user_id,
              AVG(CASE WHEN s.ok = 1 THEN s.latency END)         AS score,
-             SUM(s.ok)                                          AS reached
+             MIN(CASE WHEN s.ok = 1 THEN s.latency END)         AS fastest,
+             COUNT(DISTINCT CASE WHEN s.ok = 1 THEN s.target END) AS reached
       FROM runs r
       JOIN samples s ON s.run_id = r.id
       WHERE r.user_id IS NOT NULL
@@ -371,7 +392,8 @@ const rewardStmt = {
       GROUP BY r.id
     ) AS best
     JOIN users u ON u.id = best.user_id
-    WHERE best.reached >= @minReachable AND best.score IS NOT NULL
+    WHERE u.excluded = 0 AND best.reached >= @minReachable AND best.score IS NOT NULL
+      AND best.fastest >= @minLatency
     GROUP BY best.user_id
     ORDER BY score ASC
     LIMIT @limit`),
@@ -400,13 +422,18 @@ const rewardStmt = {
   release: db.prepare(`
     UPDATE rewards SET status = 'failed', error = @error, updated_at = @now
     WHERE day = @day AND status NOT IN ('paid')`),
+  dropUnpaid: db.prepare(`
+    DELETE FROM rewards
+    WHERE day = ? AND payment_id IS NULL AND status IN ('pending', 'failed')`),
   releaseAllStuck: db.prepare(`
     UPDATE rewards SET status = 'failed', error = @error, updated_at = @now
     WHERE status IN ('processing', 'creating', 'submitting', 'completing')`),
 };
 
-export function leaderboard({ from, to, minReachable, limit }) {
-  return rewardStmt.leaderboard.all({ from, to, minReachable, limit });
+export function leaderboard({ from, to, minReachable, minLatency = 0, limit }) {
+  return rewardStmt.leaderboard.all({
+    from, to, minReachable, minLatency: Number(minLatency) || 0, limit,
+  });
 }
 
 export function recordReward(row) {
@@ -428,12 +455,9 @@ export function recordReward(row) {
 }
 
 export const rewardForDay = (day) => rewardStmt.forDay.get(day);
+// Only a row that never reached Pi (no payment id) and is not in flight.
+export const dropUnpaidReward = (day) => rewardStmt.dropUnpaid.run(day).changes === 1;
 export const recentRewards = (limit = 30) => rewardStmt.recent.all(limit);
-
-const userColumns = db.prepare(`PRAGMA table_info(users)`).all().map((c) => c.name);
-if (userColumns.length && !userColumns.includes('scopes')) {
-  db.exec(`ALTER TABLE users ADD COLUMN scopes TEXT`);
-}
 
 const rewardColumns = db.prepare(`PRAGMA table_info(rewards)`).all().map((c) => c.name);
 if (rewardColumns.length && !rewardColumns.includes('paid_at')) {

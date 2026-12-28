@@ -237,8 +237,8 @@ may run before it resolves. The site awaits it, and awaits it again immediately
 before `authenticate`.
 
 **`Pi.authenticate` needs at least `username` and `payments`.** With `username`
-alone Pi rejects the request. The OAuth path is the opposite — it does not accept
-`payments` at all — so there are two separate variables:
+alone Pi rejects the request. The OAuth path is the opposite: it does not accept
+`payments` at all. So there are two separate variables:
 
 ```ini
 PI_SCOPES=username wallet_address
@@ -329,7 +329,7 @@ payments. It stays hidden until `PI_API_KEY` is set.
 ## Requirements
 
 - A **Server API Key** from the Developer Portal. It never leaves the server.
-- The **App Wallet** connected in the portal checklist — it receives the payments.
+- The **App Wallet** connected in the portal checklist, which receives the payments.
 - The `payments` scope, already present in `PI_SDK_SCOPES`.
 
 ```ini
@@ -395,7 +395,6 @@ payments runs on your own machine.
 
 ```bash
 npm install
-npm run fonts
 cp .env.example .env
 npm run dev
 ```
@@ -581,8 +580,7 @@ through the Pi Developer Ad Network.
 
 - The app must be **approved for the Developer Ad Network** in the Developer
   Portal. Until then the SDK will simply report that ads are unavailable.
-- `PI_API_KEY` must be set. A rewarded view is worthless until the server has
-  checked it, and that check needs the server key.
+- `PI_API_KEY` is needed only if you add rewarded ads.
 
 ```ini
 ADS_ENABLED=true
@@ -594,28 +592,18 @@ ADS_BLOCK_ON_FAILURE=false
 
 All of these are also editable from the admin dashboard without a restart.
 
-## One platform rule worth knowing
+## Which kind of ad is shown
 
-**A rewarded ad can only be shown to a user who is already signed in.** Pi
-answers `USER_UNAUTHENTICATED` otherwise, and the documentation states it
-plainly: rewarded ads exist to reward a user, so there has to be a user.
-
-That makes "rewarded ad before sign-in" impossible by design. The gate before
-sign-in therefore shows an **interstitial**, which needs no account. The gate
-before the latency test shows a **rewarded** ad when the visitor is signed in
-and an interstitial when they are not. Both are full-screen; the difference is
-whether Pi can attribute the view to an account.
+Both gates show an **interstitial**, which needs no account. Pi only shows a
+**rewarded** ad to a user who is signed in, and answers `USER_UNAUTHENTICATED`
+otherwise, so a rewarded ad cannot be used before sign-in.
 
 ## Verifying a rewarded view
 
-A modified client can fake the SDK response, so the `adId` it returns proves
-nothing. The server checks it against the Platform API and accepts the view only
-when `mediator_ack_status` is `granted`. Every result is written to the
-`ad_views` table, and a repeated `adId` is answered from that record rather than
-asked again.
-
-The dashboard shows total views, how many were granted, and a breakdown per
-placement.
+`runAdGate()` also accepts rewarded ads, if you want to add one. A modified client
+can fake the SDK response, so the server checks the `adId` with the Platform API
+and accepts the view only when `mediator_ack_status` is `granted`. Every result is
+written to the `ad_views` table, and a repeated `adId` is answered from there.
 
 ## Design decisions you may want to change
 
@@ -642,20 +630,20 @@ useful tool starts feeling cheap.
 `Pi.openShareDialog(title, message)` opens the phone's own share sheet from
 inside the Pi Browser. The site uses it in three places:
 
-- **A latency result** — median, provider, how many services answered and the
+- **A latency result**: median, provider, how many services answered and the
   closest one.
-- **A leaderboard standing** — your rank, the current leader and an invitation
+- **A leaderboard standing**: your rank, the current leader and an invitation
   to beat it. A leaderboard that can be shared recruits its own players.
-- **After a donation** — with the donor's own message, if they left one.
+- **After a donation**, with the donor's own message, if they left one.
 
 Outside the Pi Browser the same buttons fall back to the Web Share API, and to a
 clipboard copy where that is missing, so the button always does something.
 
 ---
 
-# Admin dashboard
+# Admin panel
 
-A dashboard at `/admin` where every runtime setting can be changed without
+A panel at `/admin` where every runtime setting can be changed without
 touching the server.
 
 ## Who can open it
@@ -678,28 +666,42 @@ also sees an Admin link in the site footer.
 `ADMIN_TOKEN` is separate and still used for the CSV exports, which are meant
 for scripts rather than browsers.
 
-## What it shows
+## What is in it
 
-- **Totals** - runs, runs in the last 24 hours, average latency, Pi accounts,
-  donations.
-- **Server** - whether the API key and wallet seed are present, who the
-  administrators are, and where the leaderboard day currently falls. Secrets are
-  never sent to the browser, only whether they are set.
-- **Settings** - every runtime option, grouped, with the value marked *default*
-  while it still follows the environment file.
-- **Leaderboard and payouts** - load any day, see the standings the server would
-  use, and pay the winner directly.
-- **Payout history** and a log of **recent settings changes**, with who made them.
+- **Overview** - what needs attention first (failed payouts, missing keys,
+  services that stopped answering), then runs, visitors, accounts, latency,
+  donations and rewards for 7, 30 or 90 days against the period before.
+- **Services** - the list the latency test measures. Switch services off,
+  reorder them, add your own `https://` address, or test them from your browser.
+- **Runs** - every saved run, searchable, with CSV export. A run can be deleted.
+- **Accounts** - everyone who signed in. From an account's page you can sign it
+  out everywhere, or take it off the leaderboard if its results are not honest.
+- **Rewards** - the standings of any day, paying the winner, retrying or
+  unlocking a payout, and the connection check to Pi.
+- **Donations** - state and transaction of each payment, with CSV export.
+- **News** - an editor with a preview of the finished post.
+- **Settings** - every runtime option. Changes are collected, can be reviewed,
+  and are saved together. Export and import move them between two sites.
+- **Activity** - every change made in the panel, by whom, with the old value.
+- **System** - which environment values are present, memory, storage and
+  expired sessions. Secrets are never sent to the browser.
 
-## What can be changed from the dashboard
+`Ctrl+K` (or `Cmd+K`) jumps to any page, setting or account.
+
+## Settings
 
 | Group | Settings |
 |---|---|
-| Reward | enabled, payout mode, amount, memo |
-| Qualifying | minimum targets reached, minimum and maximum run duration |
+| Reward | on or off, who sends it, amount, memo |
+| Qualifying | services that must answer, fastest believable reply, run duration |
 | Schedule | day boundary offset from UTC, claim window, leaderboard size |
-| Donations | enabled, minimum, maximum, message length, Mainnet link and label |
-| Site | store latency runs, public statistics |
+| Donations | on or off, minimum, maximum, message length, Mainnet link and label |
+| Ads | on or off, where they appear, pause between them |
+| Latency test | requests per service, timeout, storing runs, public statistics |
+| Notice | a message above the header on every page |
+| Our other project | name, address, texts and products of the promoted project |
+| Appearance | theme for new visitors, animations |
+| Brand | tagline, contact email, Telegram link |
 
 Changes are written to the database and take effect immediately - no restart, no
 redeploy. The environment file stays the fallback, so removing a database
@@ -867,7 +869,7 @@ time.
 
 Pi permits a single open server payment per app. If an attempt dies between
 creating a payment and completing it, every later payout is refused until that
-one is closed — which looks like a payout that fails forever for no reason.
+one is closed, which looks like a payout that fails forever for no reason.
 
 The dashboard has **Settle pending Pi payments** for this. A payment that
 already reached the blockchain is completed with its own txid; one that never
@@ -907,7 +909,7 @@ API directly with invented numbers. The site raises the cost of doing that:
 None of that is proof. Keep the reward small, watch
 `/api/rewards/history`, and treat this as a game rather than a payout scheme. If
 you move it to Mainnet with amounts that are worth attacking, review each winner
-before releasing funds — for example by setting `REWARDS_ENABLED=false` and
+before releasing funds, for example by setting `REWARDS_ENABLED=false` and
 paying manually from the leaderboard data.
 
 | Symptom | Cause | Fix |
@@ -949,11 +951,11 @@ depends on them being resolved.
 
 Two groups, with different answers.
 
-**qs, via express — fixed.** `package.json` carries an override pinning `qs` to
-`^6.16.0`, which removes it. `npm audit fix` alone does not, because Express 4
+**qs, via express: fixed.** `package.json` carries an override pinning `qs` to
+`^6.17.2`, which removes it. `npm audit fix` alone does not, because Express 4
 pins the exact version at the top of the vulnerable range.
 
-**axios and toml, via stellar-sdk, via pi-backend — no fix exists.** `pi-backend`
+**axios and toml, via stellar-sdk, via pi-backend: no fix exists.** `pi-backend`
 depends on `stellar-sdk@10.4.1`, which is deprecated and pins old `axios` and
 `toml`. Until Pi publishes an updated `pi-backend` there is no version to upgrade
 to, and forcing a newer axios would be swapping a known advisory for an unknown
@@ -996,23 +998,18 @@ all four at once.
 
 # Publishing to GitHub
 
-The project ships ready to publish. A few reminders specific to this repo:
+Before you publish your own copy:
 
-- `.gitignore` already excludes `node_modules/`, `data/`, `.env` and the
-  downloaded fonts. `.env.testnet.example` and `.env.mainnet.example` are
-  templates and are meant to be committed; your real `.env` is not.
-- The `LICENSE` file is the [PiOS License](https://github.com/pi-apps/PiOS/blob/main/LICENSE).
-  If you fork this for your own app, update the copyright line at its top.
-- `README.md` is written for GitHub, not for an end user of the site — it
-  documents the Pi integration for other developers. Update its gotchas
-  section if you find another one; that list is the most valuable part of
-  this repository to the next person who touches Pi payments or ads.
+- Check that `.env` and `data/` are not tracked. `.gitignore` excludes both. The
+  three `.env*.example` files are templates and belong in the repository.
+- Keep `LICENSE` and its copyright notice, as the license requires. You may add a
+  line for your own changes.
+- Change the links to this repository and site in `README.md`, `SECURITY.md` and
+  `package.json`.
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/<you>/internet-speed.git
+git status --ignored     # .env and data/ must be listed as ignored
+git remote set-url origin https://github.com/<you>/internet-speed.git
 git push -u origin main
 ```
 
@@ -1025,18 +1022,34 @@ git push -u origin main
 | Type | Header | Reason |
 |---|---|---|
 | HTML | `no-store` | a stale document pairs a new deploy with an old script |
-| Fonts, icons | `max-age=31536000, immutable` | the name never changes and neither does the content |
-| CSS, JS | `max-age=600, s-maxage=3600, stale-while-revalidate=86400` | the edge serves instantly and refreshes behind it |
+| Fonts | `max-age=31536000, immutable` | the name never changes and neither does the content |
+| Logo and icons | `max-age=86400` | link previews and installed apps use the plain address; pages add the build |
+| CSS, JS, icon sprite | `max-age=31536000, immutable` | the address contains the build, so a new release has new addresses |
 
-Filenames are not content-hashed because ES modules import each other by relative
-path, so hashing would mean rewriting every import. `stale-while-revalidate` gives
-the same speed without that fragility.
+Pages name their files as `/v/<build>/css/main.css`, where `<build>` is a hash of
+everything in `public/css`, `js`, `vendor` and `assets`. ES modules import each
+other by relative path, so they stay inside the same version without a build step.
 
-**Purge the cache after every deploy.** Otherwise the edge may serve the previous
-CSS and JS for up to an hour, which shows up as a half-styled page. The build
-stamp in the footer tells you which version you are looking at.
+**No cache has to be cleared after a deploy.** If your nginx or CDN has a rule that
+overrides the cache headers of CSS and JavaScript, from an earlier version of this
+project, remove it: it is no longer needed.
 
 ## Cloudflare specifics
+
+- **Pass on the visitor's address.** Behind the proxy, nginx sees Cloudflare's
+  address for everyone, so provider names and rate limits are wrong. Build a snippet
+  from the ranges Cloudflare publishes and include it in the `server` block. Run it
+  again when they change:
+
+```bash
+{ curl -fsS https://www.cloudflare.com/ips-v4; echo; curl -fsS https://www.cloudflare.com/ips-v6; echo; } \
+  | sed '/^$/d; s/.*/set_real_ip_from &;/' > /tmp/cf.conf
+echo 'real_ip_header CF-Connecting-IP;' >> /tmp/cf.conf
+sudo mv /tmp/cf.conf /etc/nginx/snippets/cloudflare-real-ip.conf
+# in the server block:  include /etc/nginx/snippets/cloudflare-real-ip.conf;
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 
 - **Turn Rocket Loader off.** It injects an inline script that the Content
   Security Policy blocks, and it rewrites module loading. There is no way to allow
@@ -1070,18 +1083,18 @@ curl -sI https://YOURDOMAIN.com/ | grep -i x-app-build
 If those differ from the footer in your browser, something is caching. If they
 match and you still see an old page, the browser itself is at fault.
 
-- **Cloudflare** — Caching → Configuration → Purge Everything.
-- **Windows DNS** — `ipconfig /flushdns`, then `nslookup YOURDOMAIN.com`.
-- **Hard reload** — `Ctrl+F5`, or DevTools → right-click reload → Empty Cache and
+- **Cloudflare**: Caching → Configuration → Purge Everything.
+- **Windows DNS**: `ipconfig /flushdns`, then `nslookup YOURDOMAIN.com`.
+- **Hard reload**: `Ctrl+F5`, or DevTools → right-click reload → Empty Cache and
   Hard Reload.
-- **Bypass everything** — open `https://YOURDOMAIN.com/?v=1`. If that is current,
+- **Bypass everything**: open `https://YOURDOMAIN.com/?v=1`. If that is current,
   the cause was definitely cache.
 
 ---
 
 # Maintenance
 
-**Backups** — all data is in one SQLite file:
+**Backups.** All data is in one SQLite file:
 
 ```bash
 mkdir -p ~/backups
@@ -1138,7 +1151,6 @@ sudo apt install -y nodejs build-essential python3 sqlite3
 
 cd ~/internet-speed
 npm install --omit=dev
-npm run fonts
 cp .env.example .env && nano .env
 ```
 

@@ -1,0 +1,172 @@
+<div class="section-head">
+  <h1>Fix slow internet</h1>
+  <p>In the order that saves you the most effort: the free things first, and your provider last.</p>
+</div>
+
+<div class="doc-grid">
+  <nav class="doc-nav" aria-label="On this page">
+    <ul><li><a href="#test">Test properly first</a></li><li><a href="#wifi">Sort out the Wi-Fi</a></li><li><a href="#router">Check the router and cables</a></li><li><a href="#latency">Fast but laggy? Look at the route</a></li><li><a href="#provider">Still wrong? Call your provider</a></li><li><a href="#faq">Questions</a></li></ul>
+  </nav>
+  <div>
+    <section class="step-card" id="test">
+      <span class="step-n" aria-hidden="true">1</span>
+      <div>
+        <h2>Test properly first</h2>
+        <p>A lot of "slow internet" is a badly run test. Before anything else:</p>
+        <ul>
+          <li>Stop downloads and video on every other device.</li>
+          <li>Use a network cable if you can.</li>
+          <li>Test in a private window, so extensions stay out of the way.</li>
+          <li>Test three times at different hours and go by the average.</li>
+        </ul><p>Keep the results: <a href="/account">My results</a> stores each latency run with its time.</p>
+      </div>
+    </section>
+    <section class="step-card" id="wifi">
+      <span class="step-n" aria-hidden="true">2</span>
+      <div>
+        <h2>Sort out the Wi-Fi</h2>
+        <p>In apartment buildings the 2.4 GHz band is usually full. If your router offers 5 GHz, move nearby devices onto it.</p>
+        <ul>
+          <li>Put the router in the open and up high, not in a cupboard or behind the TV.</li>
+          <li>Keep it away from microwaves and cordless phones.</li>
+          <li>Set the Wi-Fi channel by hand to a quiet one.</li>
+          <li>A badly placed repeater can halve your speed. Test before you settle on a spot.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="step-card" id="router">
+      <span class="step-n" aria-hidden="true">3</span>
+      <div>
+        <h2>Check the router and cables</h2>
+        <ul>
+          <li>Older routers become the limit above 100 Mbps.</li>
+          <li>Replace old Cat5 cable with Cat5e or Cat6.</li>
+          <li>Switch the router off, wait 30 seconds, and switch it on again.</li>
+          <li>A router that overheats slows down gradually, so test again after a long evening.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="step-card" id="latency">
+      <span class="step-n" aria-hidden="true">4</span>
+      <div>
+        <h2>Fast but laggy? Look at the route</h2>
+        <p>If the speed test looks healthy and the latency test does not, the pipe is fine and the way there is long.</p>
+        <ul>
+          <li>Is one service far slower than the rest? That is a poor route to that company, not your line.</li>
+          <li>Turn off any VPN or proxy and measure again. The difference is what the tunnel costs you.</li>
+          <li>Try another DNS resolver. Slow name lookups delay every first visit.</li>
+          <li>Wi-Fi hurts latency far more than it hurts speed. Compare with a cable.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="step-card" id="provider">
+      <span class="step-n" aria-hidden="true">5</span>
+      <div>
+        <h2>Still wrong? Call your provider</h2>
+        <p>Do not call empty-handed. Have this ready:</p>
+        <ul>
+          <li>The CSV file from <a href="/account">My results</a>, with a time on every run.</li>
+          <li>Results taken over a cable, not Wi-Fi.</li>
+          <li>Runs from several times of day that show the pattern.</li>
+          <li>The speed in your contract next to the speed you measured.</li>
+        </ul>
+      </div>
+    </section>
+
+<h2 class="section-sub" id="faq">Questions</h2>
+
+<details class="acc" data-group="faq">
+  <summary>What is the difference between megabits and megabytes?</summary>
+  <div class="acc-body">
+    <p>Connection speed is measured in megabits per second (Mbps); file sizes are in megabytes (MB). One megabyte is eight megabits. So an 80 Mbps line downloads at roughly 10 MB/s at best. If your download manager shows about an eighth of your test number, everything is working correctly.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Why is the latency here higher than my command-line ping?</summary>
+  <div class="acc-body">
+    <p>Because it measures something bigger. A browser cannot send the small packets <code>ping</code> uses, so each probe is a complete HTTPS request. The first one, which also pays for DNS, TCP and TLS, is thrown away, and the fastest of the rest is shown. Encryption, the browser and the server's own work still add a few milliseconds on top of the raw network time. The number is still useful for comparing services against each other and for watching your own connection over time.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>One service shows "no reply". Is my internet broken?</summary>
+  <div class="acc-body">
+    <p>Not necessarily. It means the request did not complete: the service may be blocked on your network, filtered in your country, behind a corporate firewall, or simply having a bad moment. If everything else responds normally, the problem is specific to that service rather than to your connection.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Why is my speed lower than what I pay for?</summary>
+  <div class="acc-body">
+    <p>Your advertised speed is a ceiling for the line, not a guarantee at any given moment. Wi-Fi, the router, other devices in the house, network congestion and distance to the server all take a share. A modest gap is normal. Consistently getting under half the ceiling over Ethernet is worth raising with your provider.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Other sites give me a different speed. Which is right?</summary>
+  <div class="acc-body">
+    <p>Both can be. Every speed test measures your speed to one particular server. A closer server, or one with a better route, gives a higher number. For a fair comparison, always use the same server under the same conditions.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>What does signing in with Pi give me?</summary>
+  <div class="acc-body">
+    <p>It ties your latency history to your Pi account instead of to one browser. Sign in on a second device and the same history is there; clear your browser data and nothing is lost. Any runs you made anonymously in this browser before signing in are moved across to your account automatically.</p>
+    <p>Inside the Pi Browser, sign-in uses the Pi SDK; in any other browser it uses Pi's standard OAuth flow, so you are taken to Pi to approve the request and sent straight back here. We ask for your <code>username</code>, permission to request <code>payments</code> (used only when you choose to donate) and your <code>wallet_address</code>, which Pi needs if you ever win a daily leaderboard reward. We never see your passphrase and cannot move Pi out of your wallet. More detail is on the <a href="/pi-network">Pi Network page</a>.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Does a VPN affect these results?</summary>
+  <div class="acc-body">
+    <p>Considerably. A VPN routes your traffic through an extra server, so latency rises by however long it takes to reach that server and come back, often 20 to 100 ms, sometimes far more if the exit is on another continent. Throughput usually drops too, because of encryption overhead and the capacity of the VPN server itself.</p>
+    <p>If you use one, run the latency test with the VPN on and again with it off. The difference is what the tunnel costs you, measured rather than guessed.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Why does Wi-Fi look fine on speed but bad on latency?</summary>
+  <div class="acc-body">
+    <p>Because they fail differently. Wi-Fi can usually find a moment to push a large transfer through at full speed, which is what a throughput test measures. Latency is measured in small packets that have to go out immediately, and on a congested channel those wait their turn. That waiting shows up as jitter rather than as a lower speed.</p>
+    <p>This is why a video call stutters on a connection that downloads at 200 Mbps. Compare against Ethernet and the difference is usually obvious.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Is any of this stored on a blockchain?</summary>
+  <div class="acc-body">
+    <p>No. Your test results live in an ordinary database on this server and nowhere else. The only things that touch the Pi Blockchain are payments: a donation, if you choose to make one, and a daily leaderboard reward, if you win and claim one. Those record the payment, not your measurements.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>What do you store about me?</summary>
+  <div class="acc-body">
+    <p>The latency figures, your provider name, approximate city, browser and operating system. Your IP address is never stored, only a salted hash that cannot be reversed, used to spot duplicates. If you sign in with Pi we also store your app-scoped Pi identifier and username; that identifier is specific to this app and cannot be used to identify you elsewhere. You can delete your runs at any time on the <a href="/account">My results</a> page. The speed test itself runs inside the OpenSpeedTest widget, and this site never sees its numbers.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>Is it accurate on mobile?</summary>
+  <div class="acc-body">
+    <p>Yes, with two caveats. On a cellular network your speed depends on signal strength and how busy the tower is, and it can change within minutes. Mobile browsers also hit their own ceiling before the network does on very fast connections.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>What is jitter, and why does it matter?</summary>
+  <div class="acc-body">
+    <p>Jitter is how much your latency wobbles from one moment to the next. A steady 60 ms feels better in a call or a game than a connection that swings between 20 ms and 150 ms, because audio and game updates have to wait for the slowest packet. Under 10 ms of jitter is excellent; over 30 ms is where calls start to break up. The latency test reports it next to the median. See the <a href="/glossary#jitter">glossary</a> for more.</p>
+  </div>
+</details>
+
+<details class="acc" data-group="faq">
+  <summary>How is the connection grade worked out?</summary>
+  <div class="acc-body">
+    <p>The grade from A+ to F combines three things from the latency test: the median round-trip time, the jitter, and how many requests failed. Latency carries most of the weight, jitter is next, and every failed request costs points. It is a quick summary for comparing runs, not a certificate; the individual numbers underneath tell you more.</p>
+  </div>
+</details>
+  </div>
+</div>

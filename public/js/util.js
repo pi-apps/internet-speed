@@ -4,9 +4,38 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export function fmt(v, unit = '') {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
   const n = Number(v);
-  const dec = n >= 100 ? 0 : n >= 10 ? 1 : 2;
-  return n.toFixed(dec) + (unit ? ' ' + unit : '');
+  return n.toFixed(Math.abs(n) >= 100 ? 0 : 1) + (unit ? ' ' + unit : '');
 }
+
+/** Amounts of Pi and percentages: no zeros that carry no information. */
+export const fmtPi = (v) => (Number.isFinite(Number(v)) ? String(+Number(v).toFixed(4)) : '0');
+export const fmtPct = (v) => (v === null || v === undefined ? '—' : `${+Number(v).toFixed(1)}%`);
+
+export function ago(ts) {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return 'just now';
+  const [n, unit] = s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day'];
+  const k = Math.floor(n);
+  if (unit === 'day' && k > 30) return fmtDayMonth(ts);
+  return `${k} ${unit}${k === 1 ? '' : 's'} ago`;
+}
+
+export function medianOf(samples = []) {
+  const values = samples.filter((s) => s.ok).map((s) => s.latency).sort((a, b) => a - b);
+  if (!values.length) return null;
+  const mid = values.length >> 1;
+  return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+export const connectionRows = (ip, info) => [
+  ['Address', ip?.ip],
+  ['Provider', ip?.isp],
+  ['Network number (ASN)', ip?.asn],
+  ['Rough location', [ip?.city, ip?.country].filter(Boolean).join(', ')],
+  ['Browser', info.browser],
+  ['Operating system', info.platform],
+  ['Connection type', info.connType],
+];
 
 export const fmtInt = (v) => (v === null || v === undefined ? '—' : Math.round(v).toLocaleString('en-US'));
 
@@ -20,7 +49,7 @@ export function fmtDayMonth(ts) {
 }
 
 export function countTo(el, target, ms = 600) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
   const from = Number(el.dataset.value || 0);
   const to = Number(target) || 0;
   el.dataset.value = String(to);

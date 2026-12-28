@@ -1,4 +1,4 @@
-import { $, $$, toast, fmt, esc } from './util.js';
+import { $, $$, toast, fmtPi, esc } from './util.js';
 import { pi, ensureSdkSession } from './pi.js';
 import { share } from './share.js';
 
@@ -88,7 +88,7 @@ function paintState() {
   if (!pi.signedIn) {
     form.classList.remove('hidden');
     notice.classList.remove('hidden');
-    notice.textContent = 'Sign in with Pi first — the payment is made from your own wallet.';
+    notice.textContent = 'Sign in with Pi first. The payment is made from your own wallet.';
     if (button) button.disabled = true;
     return;
   }
@@ -146,17 +146,17 @@ async function startDonation() {
         setStatus('Waiting for the server to approve…');
         try {
           await post('/api/payments/approve', { paymentId });
-          setStatus('Approved — confirm the payment in your wallet.');
+          setStatus('Approved. Confirm the payment in your wallet.');
         } catch (err) {
           finish(`Approval failed: ${err.message}`, 'bad');
         }
       },
 
       onReadyForServerCompletion: async (paymentId, txid) => {
-        setStatus('Transaction submitted — finalising…');
+        setStatus('Payment sent. Waiting for Pi to confirm…');
         try {
           const data = await post('/api/payments/complete', { paymentId, txid });
-          finish(`Thank you. Your donation of ${fmt(data.amount ?? value)} π is confirmed.`, 'ok');
+          finish(`Thank you. Your donation of ${fmtPi(data.amount ?? value)} π is confirmed.`, 'ok');
           toast('Donation confirmed. Thank you.');
           loadRecent();
           offerShare(data.amount ?? value, memo);
@@ -188,22 +188,21 @@ function offerShare(amount, memo) {
   const btn = document.createElement('button');
   btn.className = 'btn btn-ghost btn-sm';
   btn.type = 'button';
-  btn.style.marginTop = 'var(--s3)';
   btn.textContent = 'Share this';
   btn.addEventListener('click', () => {
     const brand = document.querySelector('[data-brand-name]')?.textContent || 'Internet Speed';
     share({
       title: `I supported ${brand}`,
       message: [
-        `I just donated ${fmt(amount)} π to ${brand}.`,
+        `I just donated ${fmtPi(amount)} π to ${brand}.`,
         memo ? `"${memo}"` : null,
-        'A free, ad-light speed and latency test for Pioneers:',
+        'A free speed and latency test for Pioneers:',
         location.origin,
       ].filter(Boolean).join('\n'),
     });
   });
 
-  host.append(document.createElement('br'), btn);
+  host.append(btn);
 }
 
 function finish(message, tone) {
@@ -243,7 +242,7 @@ async function loadRecent() {
     const totals = $('#donate-totals');
     if (totals) {
       totals.textContent = data.count
-        ? `${data.count} donation${data.count === 1 ? '' : 's'} so far, ${fmt(data.total)} π in total.`
+        ? `${data.count} donation${data.count === 1 ? '' : 's'} so far, ${fmtPi(data.total)} π in total.`
         : '';
     }
 
@@ -253,13 +252,14 @@ async function loadRecent() {
     }
 
     host.innerHTML =
-      '<h4 class="donate-recent-head">Recent supporters</h4>' +
+      '<h3 class="donate-recent-head h4">Recent supporters</h3>' +
       data.items
+        .slice(0, 6)
         .map(
           (d) => `<div class="capability">
             <span class="cap-name">@${esc(d.username || 'anonymous')}</span>
             <span class="cap-need">${esc(d.memo)}</span>
-            <span class="verdict" style="color:var(--ul)">${fmt(d.amount)} π</span>
+            <span class="verdict num">${fmtPi(d.amount)} π</span>
           </div>`
         )
         .join('');

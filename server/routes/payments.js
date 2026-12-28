@@ -5,8 +5,9 @@ import site from '../../config/site.config.js';
 import { get as setting } from '../settings.js';
 import { requireAdmin } from '../util/auth-token.js';
 import { getPayment, approvePayment, completePayment, paymentsConfigured } from '../util/pi.js';
-import { recordDonation, recentDonations, donationTotals, allDonations } from '../db.js';
+import { recordDonation, getDonation, recentDonations, donationTotals, allDonations } from '../db.js';
 import { currentSession } from './auth.js';
+import { toCsv } from './runs.js';
 
 const router = Router();
 
@@ -106,7 +107,11 @@ router.post('/complete', payLimit, asyncRoute(async (req, res) => {
     res.json({ completed: true, amount: row?.amount ?? null });
   } catch (err) {
     console.error(`[pay] complete failed for ${paymentId}: ${err.message}`);
-    recordDonation({ paymentId, txid, status: 'error', note: err.message.slice(0, 240) });
+    // Only note the failure on a donation we already know about. Anyone can
+    // post here, so an unknown id must not create a row.
+    if (getDonation(paymentId)) {
+      recordDonation({ paymentId, txid, status: 'error', note: err.message.slice(0, 240) });
+    }
     res.status(502).json({ error: 'Pi could not complete the payment.', detail: err.message });
   }
 }));
@@ -134,8 +139,18 @@ router.post('/incomplete', payLimit, asyncRoute(async (req, res) => {
 }));
 
 router.post('/cancel', payLimit, (req, res) => {
+  const session = requireSession(req, res);
+  if (!session) return;
+
   const paymentId = String(req.body?.paymentId || '').slice(0, 128);
-  if (paymentId) recordDonation({ paymentId, status: 'cancelled' });
+  const row = paymentId ? getDonation(paymentId) : null;
+
+  // Only the donor can cancel, and only a donation that has not finished.
+  // Without these checks anyone who saw a payment id could mark a completed
+  // donation as cancelled.
+  if (row && row.user_id === session.user_id && row.status !== 'completed') {
+    recordDonation({ paymentId, status: 'cancelled' });
+  }
   res.json({ ok: true });
 });
 
@@ -154,16 +169,13 @@ router.get('/export.csv', (req, res) => {
   if (!requireAdmin(req, res, site.server.adminToken)) return;
 
   const cols = ['payment_id', 'created_at', 'status', 'username', 'amount', 'memo', 'txid', 'network', 'note'];
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = allDonations(20_000).map((r) =>
-    cols.map((c) => esc(c === 'created_at' ? new Date(r[c]).toISOString() : r[c])).join(',')
-  );
+  const rows = allDonations(20_000).map((r) => ({ ...r, created_at: new Date(r.created_at).toISOString() }));
 
   res.set({
     'Content-Type': 'text/csv; charset=utf-8',
     'Content-Disposition': 'attachment; filename="donations.csv"',
   });
-  res.send('\uFEFF' + [cols.join(','), ...rows].join('\n'));
+  res.send('\uFEFF' + toCsv(rows, cols));
 });
 
 export default router;

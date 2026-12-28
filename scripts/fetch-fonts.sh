@@ -11,9 +11,7 @@ fetch() {
   else echo "failed - the site will fall back to system fonts"; fi
 }
 
-fetch manrope-var.woff2 \
-  "https://cdn.jsdelivr.net/fontsource/fonts/manrope:vf@latest/latin-wght-normal.woff2"
-fetch space-grotesk-var.woff2 \
-  "https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk:vf@latest/latin-wght-normal.woff2"
+fetch archivo-var.woff2 \
+  "https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/files/archivo-latin-wdth-normal.woff2"
 
 ls -la "$DEST"

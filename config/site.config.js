@@ -123,6 +123,31 @@ export const site = {
     geoLookup: env.GEO_PROVIDER || 'ip-api',
   },
 
+  // Shown to every visitor when switched on in the admin panel.
+  notice: { enabled: false, tone: 'info', text: '', url: '', urlLabel: '' },
+
+  // Our other project, shown on the home page and named in the footer.
+  // Editable in the admin panel under Settings, Our other project.
+  promo: {
+    enabled: true,
+    name: 'VeyRoam',
+    url: 'https://veyroam.top/',
+    title: 'Spend your Pi on something useful.',
+    text: 'VeyRoam is our other app. It sells travel data, a VPN and gift cards, and you pay for all of it with Pi.',
+    esimName: 'Travel eSIM',
+    esimText: 'Mobile data in 200+ destinations. Install it before you fly and land connected.',
+    esimUrl: 'https://veyroam.top/esim',
+    vpnName: 'VPN',
+    vpnText: 'A private connection on hotel and airport networks. One link works on your phone and your computer.',
+    vpnUrl: 'https://veyroam.top/vpn',
+    giftName: 'Gift cards and top-ups',
+    giftText: 'Thousands of brands in 150+ countries, plus phone top-ups and bills.',
+    giftUrl: 'https://veyroam.top/shop',
+    button: 'Open VeyRoam',
+  },
+
+  appearance: { defaultTheme: 'system', motion: true },
+
   server: {
     port: Number(env.PORT || 8080),
     host: env.HOST || '0.0.0.0',
@@ -154,18 +179,8 @@ export function publicConfig() {
     pingTargets: site.pingTargets,
     ping: site.ping,
     features: site.features,
-
-  ads: {
-    enabled: env.ADS_ENABLED === 'true',
-    beforeSignIn: env.ADS_BEFORE_SIGNIN !== 'false',
-    beforeLatency: env.ADS_BEFORE_LATENCY !== 'false',
-
-    cooldownSeconds: Number(env.ADS_COOLDOWN_SECONDS || 300),
-
-    blockOnFailure: env.ADS_BLOCK_ON_FAILURE === 'true',
-  },
-
-  rewards: {
+    ads: { ...site.ads },
+    rewards: {
       enabled: site.rewards.enabled,
       amount: site.rewards.amount,
       minReachable: site.rewards.minReachable,
@@ -199,10 +214,6 @@ export function safeOrigin(url = '') {
   } catch {
     return null;
   }
-}
-
-export function targetOrigins() {
-  return [...new Set(site.pingTargets.map((t) => safeOrigin(t.url)).filter(Boolean))];
 }
 
 export default site;

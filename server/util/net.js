@@ -5,10 +5,12 @@ const SALT = process.env.HASH_SALT || crypto.randomBytes(16).toString('hex');
 const COOKIE = 'ts_cid';
 const YEAR = 365 * 24 * 60 * 60 * 1000;
 
+// req.ip already honours the "trust proxy" setting: it walks X-Forwarded-For
+// from the right and stops at the first address that is not a trusted proxy.
+// Reading the header directly would take its left-most entry, which the
+// visitor writes themselves, so any client could claim any address.
 export function clientIp(req) {
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.length) return xff.split(',')[0].trim();
-  return (req.ip || req.socket?.remoteAddress || '').replace('::ffff:', '');
+  return (req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
 }
 
 export const hashIp = (ip) =>
@@ -43,7 +45,7 @@ export async function lookupGeo(ip) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 3500);
   try {
-    const url = `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,isp,as,query&lang=fa`;
+    const url = `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,isp,as,query&lang=en`;
     const r = await fetch(url, { signal: ctl.signal });
     const j = await r.json();
     if (j.status !== 'success') return null;

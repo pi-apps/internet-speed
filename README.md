@@ -1,81 +1,88 @@
 <div align="center">
 
+<img src="public/assets/icon-192.png" width="88" height="88" alt="">
+
 # Internet Speed
 
-**A speed and latency test for the Pi Network — with Pi sign-in, a daily leaderboard that pays its winner, donations, ads and a built-in news system.**
+A speed and latency test for the Pi Network, with Pi sign-in, a daily leaderboard that pays its winner, donations, news and a full admin panel.
 
-[![License: PiOS](https://img.shields.io/badge/license-PiOS-8a2be2)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A518-3ce8a0)](https://nodejs.org)
-[![No framework](https://img.shields.io/badge/frontend-no%20framework-00f5d4)](#why-no-framework)
-[![Pi Network](https://img.shields.io/badge/Pi-Testnet%20%26%20Mainnet-ff2e97)](https://minepi.com)
+[![License: PiOS](https://img.shields.io/badge/license-PiOS-2130e0)](LICENSE)
+[![Node 18+](https://img.shields.io/badge/node-18%2B-0b7347)](https://nodejs.org)
+[![Pi Network](https://img.shields.io/badge/Pi-Testnet%20%26%20Mainnet-ff7a4f)](https://minepi.com)
 
-Live on Testnet and Mainnet · Runs anywhere Node runs · No test server of your own required
+[Mainnet](https://internetspeed.top) · [Testnet](https://test.internetspeed.top) · [Architecture](docs/ARCHITECTURE.md) · [HTTP API](docs/API.md) · [Deployment](DEPLOY.md)
 
 </div>
 
----
+![Home page after a latency run: every service drawn on a chart, closer to the centre means a shorter wait](docs/images/home.png)
 
-## What this is
+## Contents
 
-A complete, production-shaped Pi app rather than a demo. It measures two different things and is honest about the difference:
+- [What it does](#what-it-does)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [How it works](#how-it-works)
+- [Project layout](#project-layout)
+- [Tests](#tests)
+- [Deployment](#deployment)
+- [Pi integration notes](#pi-integration-notes)
+- [Known limits](#known-limits)
+- [Contributing](#contributing)
+- [License and credits](#license-and-credits)
 
-**Speed** comes from the official [OpenSpeedTest](https://openspeedtest.com) widget, embedded in the page. It runs on their servers, so **none of the test traffic touches yours** — the cheapest VPS is enough.
+## What it does
 
-**Latency** is measured by this project's own engine: a real HTTPS round trip from the visitor's browser to ten major services, with the first sample discarded so the figure excludes DNS and TLS setup. A service that does not answer is reported as unreachable, which is information in itself.
+The site measures two things.
 
-Everything else — accounts, leaderboard, rewards, donations, ads, news, the admin dashboard — is built here.
+**Speed.** Download and upload come from the [OpenSpeedTest](https://openspeedtest.com) widget. It runs on their servers, so the test traffic never touches yours and a small VPS is enough.
 
-## Why you might want it
+**Latency.** The browser makes real HTTPS round trips to ten well-known services, one after another. The first request to each is thrown away because it also pays for DNS and TLS. A service that does not answer is shown as unreachable instead of being left out.
 
-If you are building a Pi app, the Pi integration in this repository is probably worth more to you than the speed test. It covers, working and in production:
+### For visitors
 
-| | |
-|---|---|
-| **Authentication** | Both mechanisms — OAuth (Pi Sign-in) in ordinary browsers and `Pi.authenticate()` inside the Pi Browser — chosen at runtime, with server-side verification |
-| **U2A payments** | Donations, full three-phase flow, with stale-payment recovery |
-| **A2U payments** | Automated payouts from the app wallet, run in the background so no proxy timeout can strand them |
-| **Ads** | Interstitial and rewarded, with server-side verification of every rewarded view |
-| **Share** | `Pi.openShareDialog` with Web Share and clipboard fallbacks |
+- A live chart of every service, with jitter, failed requests, a grade, and what the connection is good enough for
+- A monitor that repeats the test every 1, 5 or 15 minutes
+- A page for their own results, with a trend, a comparison with everyone else and CSV export
+- Public statistics, and a status page for the last 24 hours
+- A calculator for how much speed a household needs, a troubleshooting guide and a glossary
+- Four themes, phone layouts from 320 px, installable as an app, and support for reduced motion
 
-Each of those took real debugging. The [gotchas section](#pi-integration-gotchas) below is the list of things that cost time and are not obvious from the documentation.
+### On the Pi Network
 
-## Features
+- Sign-in with Pi, both in the Pi Browser and in ordinary browsers
+- A daily leaderboard with a reward paid from the app wallet
+- Donations in Pi with a message
+- Optional ads before sign-in and before the latency test
 
-**Measurement**
-- OpenSpeedTest widget for download and upload
-- Ten-target latency engine with live results, colour bands and a verdict
-- Every result compared against the site-wide average for that target
-- Monitor mode: repeat the latency test every 1, 5 or 15 minutes to catch intermittent problems
-- Bandwidth requirements calculator and download-time estimator
-- Personal history with a trend chart and CSV export; public aggregate statistics
+### For whoever runs it
 
-**Pi Network**
-- Sign in with Pi, in the Pi Browser and in any ordinary browser
-- History follows the account, not the browser; anonymous runs are migrated on first sign-in
-- Donations in Pi with a message carried as the transaction memo
-- Daily leaderboard ranked by each user's best run, with an automated reward payout
-- Optional ad gates before sign-in and before the latency test
+- An admin panel at `/admin`: overview, services, runs, accounts, rewards, donations, news, settings, activity log and system check
+- Settings that apply at once, without a restart
+- News with drafts, pinning, live preview and an RSS feed
+- A home page section for another project of yours
+- Clean URLs, sitemap, structured data and link previews
 
-**Operations**
-- Admin dashboard at `/admin`, access by Pi username, every runtime setting editable without a restart
-- News system: posts written in the dashboard, server-rendered for crawlers, latest three on the home page
-- Terms of Service and Privacy Policy written to match what the code actually does
-- Four complete themes, responsive to small phones, installable as a web app, `prefers-reduced-motion` honoured
+| Admin overview | Leaderboard | Phone, night theme |
+|---|---|---|
+| ![Admin overview](docs/images/admin.png) | ![Leaderboard](docs/images/leaderboard.png) | ![Home page on a phone](docs/images/mobile.png) |
+
+<sub>The screenshots use sample data.</sub>
 
 ## Quick start
 
+You need [Node.js](https://nodejs.org) 18 or newer.
+
 ```bash
-git clone https://github.com/<you>/internet-speed.git
+git clone https://github.com/sepehrrostami/internet-speed.git
 cd internet-speed
 npm install
-npm run fonts
 cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:8080`. Requires Node.js 18 or newer.
+Open <http://localhost:8080>. The database is created on the first start in `data/`.
 
-**Everything except Pi sign-in, payments and ads works with no Pi configuration at all.** Leave `PI_CLIENT_ID` empty and the sign-in button hides itself; leave `PI_API_KEY` empty and the donation panel stays hidden. Nothing breaks.
+Nothing has to be configured to try it. Without `PI_CLIENT_ID` there is no sign-in in ordinary browsers, and without `PI_API_KEY` there are no donations or rewards. The rest works.
 
 With Docker:
 
@@ -84,118 +91,158 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-## Deploying
-
-[**DEPLOY.md**](DEPLOY.md) is the full guide: DNS, Docker, Nginx, Let's Encrypt, the Pi Developer Portal, caching behind a CDN, backups, and a troubleshooting table for every failure mode we hit.
-
-Two ready-made environment templates ship with the project:
-
-```bash
-cp .env.testnet.example .env    # Testnet deployment
-cp .env.mainnet.example .env    # Mainnet deployment
-```
-
-Testnet and Mainnet are the same code with different configuration. Each links to the other, and they keep entirely separate databases — a Testnet result can never influence a Mainnet payout.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the server and restarts it when a file changes |
+| `npm start` | Starts the server |
+| `npm test` | Runs the tests |
+| `npm run fonts` | Downloads the font again. It is already in the repository |
 
 ## Configuration
 
-Everything is environment variables, with the operationally interesting ones also editable from the dashboard at runtime.
+Settings come from environment variables. [`.env.example`](.env.example) lists all of them with an explanation. These matter most:
 
 | Variable | Purpose |
 |---|---|
-| `SITE_URL` | Public address; the OAuth redirect URI is derived from it |
-| `HASH_SALT` | Secret salt for IP hashing. Set it and never change it |
-| `ADMIN_USERNAMES` | Pi usernames allowed into `/admin`, comma separated |
-| `PI_CLIENT_ID` | OAuth client ID from the Developer Portal |
-| `PI_API_KEY` | Server API key; needed for payments and ad verification |
-| `PI_WALLET_PRIVATE_SEED` | App wallet seed; needed for reward payouts only |
+| `SITE_URL` | Public address. Canonical links, the sitemap and the sign-in address are built from it |
+| `HASH_SALT` | Secret used to hash IP addresses and sign run tokens. Set it once and keep it |
+| `ADMIN_USERNAMES` | Pi usernames that may open `/admin`, separated by commas |
+| `TRUST_PROXY` | `1` behind Nginx. Without it, secure cookies and visitor addresses are wrong |
 | `PI_NETWORK` | `testnet` or `mainnet` |
-| `ALT_NETWORK_URL` | Address of the counterpart deployment |
-| `TRUST_PROXY` | Set to `1` behind Nginx. Not optional |
-| `COOKIE_SAMESITE` | `none` when Pi frames the app |
+| `PI_CLIENT_ID` | OAuth client ID from the Pi Developer Portal |
+| `PI_API_KEY` | Server API key, for payments and ad checks |
+| `PI_WALLET_PRIVATE_SEED` | Seed of the app wallet, only for paying rewards |
+| `ALT_NETWORK_URL` | Address of the same site on the other network |
 
-See [`.env.example`](.env.example) for the complete list with explanations.
+Amounts, limits, ads, the notice bar, the list of services and the texts of the promoted project can also be changed in the admin panel. A value saved there wins over the environment until it is reset.
 
-## Architecture
+`PI_WALLET_PRIVATE_SEED` controls real money. Use a separate wallet that holds only what you plan to pay out, and never commit `.env`.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Pages and ES modules]
+    Engine[Latency engine]
+    Widget[OpenSpeedTest frame]
+  end
+  subgraph Server[Node and Express]
+    Pages[Page renderer]
+    API[JSON API]
+    Payout[Payout worker]
+  end
+  DB[(SQLite)]
+  Pi[Pi Platform API]
+  Services[Google, Cloudflare, ...]
+  OST[OpenSpeedTest servers]
+
+  UI --> Pages
+  UI --> API
+  Engine --> Services
+  Widget --> OST
+  Pages --> DB
+  API --> DB
+  API --> Pi
+  Payout --> Pi
+  Payout --> DB
+```
+
+The server is one Express process with one SQLite file. Pages are rendered on the server, and the browser loads plain ES modules exactly as they are in this repository. There is no bundler and no frontend framework, so a stack trace points at a real line and a deploy is a file copy.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains each part: the latency engine, how a run is checked, how the winner is chosen, both payment flows, the database, the admin panel, caching and security. [docs/API.md](docs/API.md) lists every endpoint.
+
+## Project layout
 
 ```
-config/site.config.js     brand, widget URL, ping targets, Pi settings
+config/site.config.js   defaults, read from the environment
 server/
-  index.js                Express, CSP, compression, cache policy, rate limits
-  db.js                   SQLite: users, sessions, runs, samples, donations,
-                          rewards, ad views, posts, settings
-  settings.js             typed settings schema, database backed
-  payout.js               background A2U payouts with restart recovery
-  util/pi.js              token verification and the payment API
-  util/a2u.js             App-to-User payments via pi-backend
-  util/ads.js             rewarded ad verification
-  util/markup.js          safe Markdown subset for news posts
-  util/run-token.js       signed single-use token proving a run took time
-  routes/                 auth, runs, stats, payments, rewards, ads, admin, news
+  index.js              Express app: security headers, limits, routes, caching
+  db.js, db-admin.js    schema and queries
+  settings.js           settings that the admin panel can change
+  targets.js            services that the latency test measures
+  payout.js             reward payments in the background
+  seo.js                metadata, structured data
+  assets.js             versioned addresses for CSS and JavaScript
+  site-nav.js           header, footer, notice and promoted project
+  routes/               one file per area of the site
+  util/                 Pi API, run tokens, sample checks, markup, layout
+  views/, content/      text of the pages
 public/
-  index.html              home: speed test, latency, leaderboard, news
-  pages/                  statistics, requirements, guide, about
-  admin/                  dashboard
-  legal/                  Terms of Service and Privacy Policy
-  css/tokens.css          four themes, spacing, type and motion tokens
-  js/                     one module per concern, no build step
+  index.html            home page template
+  admin/index.html      shell of the admin panel
+  css/                  tokens, layout, content pages, motion, admin
+  js/                   one module per feature
+  js/admin/             one module per admin page
+  vendor/               GSAP, Lenis and Lucide, served locally
+test/                   tests on Node's built-in runner
+nginx/                  reverse proxy configuration
 ```
 
-SQLite through `better-sqlite3`. One file, `data/internet-speed.db`, is the entire database.
+## Tests
 
-### Why no framework
+```bash
+npm test
+```
 
-There is no bundler, no transpiler and no `node_modules` in the browser. The frontend is ES modules served as written, which means a stack trace points at a real line, a deploy is a file copy, and the site still works in five years without a dependency audit. For an application of this size that is a better trade than a build pipeline.
+The tests start the real routes on a temporary database. They cover how runs are checked, reward claims and payouts, donations, admin permissions, settings, services, metadata and links. No Pi account or network access is needed. Calls to Pi are replaced in the payout tests.
 
-## Pi integration gotchas
+## Deployment
 
-The things that cost the most time, collected so they cost you less.
+[DEPLOY.md](DEPLOY.md) goes from an empty server to a running site: DNS, Docker, Nginx, certificates, the Pi Developer Portal, CDN caching, backups and troubleshooting.
 
-**Authentication**
-- There are **two** mechanisms and they are not interchangeable. Pi Sign-in (OAuth) refuses to run inside the Pi Browser; `Pi.authenticate()` only exists where `window.Pi` does.
-- Detect the Pi Browser by **user agent only**. `window.Pi` exists in every browser because the SDK script loads anywhere — using it for detection sends ordinary browsers down the SDK path, where they fail with a `postMessage` origin error.
-- `Pi.init()` returns a promise and must settle before any other SDK method runs.
-- `Pi.authenticate()` needs at least `username` **and** `payments`. With `username` alone Pi answers a bare "Authentication failed".
-- The SDK's own session does not survive a page load. Call `Pi.authenticate()` again before `Pi.createPayment()`, or createPayment silently does nothing at all — no error, no callback.
+Testnet and Mainnet run the same code with different settings. Each needs its own copy and its own database:
+
+```bash
+cp .env.testnet.example .env    # Testnet
+cp .env.mainnet.example .env    # Mainnet
+```
+
+## Pi integration notes
+
+Things that are easy to get wrong when you build a Pi app.
+
+**Sign-in**
+
+- There are two mechanisms. OAuth sign-in does not run inside the Pi Browser, and `Pi.authenticate()` works only there.
+- Detect the Pi Browser by its user agent. `window.Pi` exists in every browser that loads the SDK script.
+- Wait for `Pi.init()` to settle before you call anything else.
+- Ask for at least `username` and `payments`. With `username` alone, Pi answers "Authentication failed".
+- The SDK session does not survive a page load. Call `Pi.authenticate()` again before `Pi.createPayment()`, or the payment never starts and no error appears.
 
 **Payments**
-- A2U pays a **uid**, not a wallet address. Pi supplies the destination. Never ask a user for their address.
-- `wallet_address` scope is required for A2U: without it Pi answers `401 missing_scope` because it will not reveal the recipient's public key. The grant belongs to the user, so anyone who signed in before you added the scope must sign in again.
-- Pi allows **one open server payment at a time**. An unfinished one blocks every later payout until it is completed or cancelled.
-- `pi-backend` sets no timeouts, so a Horizon call can hang indefinitely. Run payouts in the background and poll — never inside the HTTP request, where a proxy read timeout leaves the row stuck forever.
-- `pi-backend` pulls in `sodium-native`, which ships **glibc prebuilds only**. On Alpine it crashes the process with nothing in the logs. Use a glibc base image.
+
+- An app-to-user payment goes to a `uid`, not to a wallet address. Pi looks up the destination.
+- It needs the user's `wallet_address` scope, otherwise Pi answers `401 missing_scope`. People who signed in before you asked for that scope have to sign in again.
+- Pi allows one open app-to-user payment at a time. An unfinished one blocks the next.
+- `pi-backend` sets no timeouts. Run payouts outside the HTTP request.
+- `pi-backend` depends on `sodium-native`, which has prebuilt files for glibc only. It crashes on Alpine.
 
 **Ads**
-- A rewarded ad requires an authenticated user. "Rewarded ad before sign-in" is impossible by design; use an interstitial there.
-- Verify every rewarded view server-side at `/v2/ads_network/status/:adId`. Only `mediator_ack_status === "granted"` counts.
 
-**Framing, CSP and cookies**
-- Pi embeds the app in an iframe, so `X-Frame-Options` must **not** be sent. Disable Helmet's frameguard and rely on `frame-ancestors`.
-- The SDK calls `https://socialchain.app/v2/me` directly from inside the Pi Browser. Leaving it out of `connect-src` surfaces as — again — a generic "Authentication failed".
-- Because Pi frames the app, your cookies are third-party: `SameSite=None` is required, which requires `Secure`, which requires `TRUST_PROXY` parsed as a **number**. A string is read as an IP list and silently leaves `req.secure` false.
+- A rewarded ad needs a signed-in user. Use an interstitial before sign-in.
+- Check every rewarded view on the server. Only `mediator_ack_status === "granted"` counts.
 
-## A note on the leaderboard
+**Frames and cookies**
 
-Latency is measured in the visitor's browser and reported to the server, so it **cannot be fully verified**. Attaching money to an unverifiable number invites exactly what you would expect.
+- Pi shows the app inside a frame. Do not send `X-Frame-Options`. Use `frame-ancestors` instead.
+- Allow `https://socialchain.app` in `connect-src`. The SDK calls it from the Pi Browser.
+- Cookies need `SameSite=None` and `Secure`, so the server must know the request came over HTTPS. That is what `TRUST_PROXY` is for.
 
-The project raises the cost rather than pretending otherwise: the server issues a signed single-use token before each run, the submission must present it and must have taken a plausible amount of wall-clock time, only signed-in accounts rank, and a run needs several reachable targets to qualify. That is friction, not proof.
+## Known limits
 
-If you run this on Mainnet with amounts worth attacking, use the `admin-pays` mode and review winners before releasing funds. The dashboard is built for exactly that.
+Latency is measured in the visitor's browser and sent to the server, so nobody can prove that a result is real. The server makes cheating harder: each run needs a signed token that works once, has to take a believable time, must reach enough services, and cannot be faster than a set floor. Keep the reward small. If you run it on Mainnet, set the payout mode to `admin-pays` and look at the winner before you pay.
+
+Browser latency reads higher than `ping` in a terminal, because every sample is a full HTTPS request.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. For a security problem, follow [SECURITY.md](SECURITY.md) and do not open a public issue. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Credits
+## License and credits
 
-The speed test engine is [OpenSpeedTest](https://openspeedtest.com), free for personal and commercial use. Per its terms the "Provided by OpenSpeedtest.com" credit stays beneath the widget and in the footer — please keep it if you reuse this.
+Copyright (C) 2026 Sepehr Rostami. Released under the [PiOS License](LICENSE): you may use, change and distribute it, also commercially, for applications on the official Pi Network. You may not use it against Pi Network's intellectual property or systems, or to build something that competes with Pi Network. The [LICENSE](LICENSE) file is the binding text.
 
-Fonts are [Manrope](https://github.com/sharanda/manrope) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), self-hosted.
-
-## License
-
-Released under the [PiOS License](LICENSE).
-
-In short: you may use, modify and distribute this — including commercially — **for applications on the official Pi Network**. You may not use it to infringe Pi Network intellectual property, to attack Pi Network systems, or to build something competitive with Pi Network. The software comes with no warranty.
+The speed test is [OpenSpeedTest](https://openspeedtest.com). Keep its credit under the widget if you reuse this project. The font is Archivo, the icons are Lucide, and motion uses GSAP and Lenis. Their licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Pi, Pi Network and the Pi logo are trademarks of the Pi Community Company. This project is independent and not endorsed by them.

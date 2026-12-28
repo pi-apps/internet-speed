@@ -1,0 +1,23 @@
+# Secrets. .env holds PI_API_KEY and PI_WALLET_PRIVATE_SEED - never commit it.
+.env
+.env.*
+!.env.example
+!.env.mainnet.example
+!.env.testnet.example
+
+# Runtime data (SQLite database, WAL and shared-memory files)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Dependencies and tooling
+node_modules/
+npm-debug.log*
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
