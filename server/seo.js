@@ -4,6 +4,7 @@
 import site from '../config/site.config.js';
 import { get as setting } from './settings.js';
 import { esc } from './util/markup.js';
+import { BUILD } from './assets.js';
 
 export const OG_IMAGE = { path: '/assets/og-image.png', width: 1200, height: 630 };
 
@@ -141,7 +142,8 @@ export function seoHead({
   social = {},
 }) {
   const url = absUrl(path);
-  const image = absUrl(OG_IMAGE.path);
+  // Link previews are cached for weeks by address, so a new picture needs a new one.
+  const image = absUrl(`${OG_IMAGE.path}?v=${BUILD}`);
   const graph = jsonLd.filter(Boolean);
   const shareTitle = social.title || title;
   const shareText = social.description || description;

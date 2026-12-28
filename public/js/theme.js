@@ -2,12 +2,12 @@ import { $, $$ } from './util.js';
 
 const KEY = 'ng-theme';
 
-// Swatch: outer water, inner water, action colour. `bg` tints the browser bar.
+// Swatch: page, brand field, signal. `bg` tints the browser bar.
 export const THEMES = [
-  { id: 'daylight',  name: 'Day chart',   bg: '#fdfefe', swatch: ['#dceff7', '#a9d5ea', '#b01267'] },
-  { id: 'neon',      name: 'Night chart', bg: '#0f1c23', swatch: ['#15313e', '#24556b', '#ff86bd'] },
-  { id: 'synthwave', name: 'Dusk',        bg: '#241a22', swatch: ['#442a38', '#7a4257', '#ff9d7c'] },
-  { id: 'toxic',     name: 'Terrain',     bg: '#16211a', swatch: ['#25402f', '#3f6b4d', '#f7bd4a'] },
+  { id: 'daylight',  name: 'Day',    bg: '#ffffff', swatch: ['#eaefff', '#2130e0', '#ff7a4f'] },
+  { id: 'neon',      name: 'Night',  bg: '#0b0f24', swatch: ['#0b0f24', '#3748d8', '#ff8259'] },
+  { id: 'synthwave', name: 'Dusk',   bg: '#1f1226', swatch: ['#1f1226', '#9a3b6b', '#ffb36b'] },
+  { id: 'toxic',     name: 'Aurora', bg: '#071a1c', swatch: ['#071a1c', '#198671', '#ffd166'] },
 ];
 
 const byId = (id) => THEMES.find((t) => t.id === id);

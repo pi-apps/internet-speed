@@ -7,7 +7,7 @@
     </div>
 
     <div class="legal-key">
-      <p><b>The short version.</b> No tracking across sites, no third-party analytics, and nothing about you is sold. The site may show adverts from the Pi Developer Ad Network, and we record only whether a view was acknowledged — never who saw what. Your IP address is never stored in a readable form, and you can wipe everything tied to you in one click.</p>
+      <p><b>The short version.</b> No tracking across sites, no third-party analytics, and nothing about you is sold. The site may show adverts from the Pi Developer Ad Network, and we record whether a view was acknowledged, never what the advert was. Your IP address is never stored in a readable form, and you can wipe everything tied to you in one click.</p>
     </div>
 
     <nav class="legal-toc" aria-label="Contents">
@@ -61,11 +61,11 @@
       <li><b>A session cookie</b>, set only if you sign in with Pi. It holds a random token; the copy on our server is stored hashed.</li>
     </ul>
     <p>Both are <code>HttpOnly</code>, so page scripts cannot read them. Clearing your browser data removes them, and with the anonymous one, the link to any results saved under it.</p>
-    <p>Your theme choice is kept in local storage on your own device and never sent anywhere.</p>
+    <p>Your browser also keeps a few things in its own local storage: your theme choice, whether you closed a site notice, and a copy of your last fifty latency runs so that your history still opens if the server cannot be reached. None of it is sent anywhere.</p>
 
     <h2 id="pi">5. Pi sign-in</h2>
     <p>Sign-in is optional. When you use it, the Pi platform gives us an access token, which our server exchanges with the Pi Platform API for your identifier and username. That identifier is scoped to this application: it identifies you here and cannot be used to recognise you in any other Pi app.</p>
-    <p>We request only the scopes the app needs — your username, and inside the Pi Browser the payments scope that Pi requires for the sign-in call to succeed. We never receive your password or wallet keys.</p>
+    <p>We request only the permissions the app needs: your <code>username</code>; your <code>wallet_address</code>, which Pi needs in order to send you a leaderboard reward; and, inside the Pi Browser, <code>payments</code>, which is used only when you choose to donate. We never receive your password or wallet keys.</p>
     <p>Signing in moves results you saved anonymously in this browser onto your account, so that nothing is lost when you sign in.</p>
 
     <h2 id="donations">6. Donations</h2>

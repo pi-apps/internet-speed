@@ -280,7 +280,9 @@ logging, so copy it with `sqlite3 .backup` and not with `cp`.
 | `util.js`, `dialog.js` | Shared helpers |
 
 Colours, spacing and type are variables in `public/css/tokens.css`, with one
-block per theme. Motion is an addition: pages work when `fx.js` does not load,
+block per theme. Two colours come from the logo: ultramarine for actions and for
+the field behind the chart, coral for the signal. The `--h-*` variables belong to
+that field and to the rings of the chart. Motion is an addition: pages work when `fx.js` does not load,
 and it does not start for people who ask for reduced motion.
 
 ## Caching
@@ -288,8 +290,9 @@ and it does not start for people who ask for reduced motion.
 | Content | Rule |
 |---|---|
 | Pages and personal API answers | Not stored |
-| CSS and JavaScript | 10 minutes in the browser, 1 hour on a CDN, then checked again |
-| Fonts and SVG icons | 1 year |
+| CSS, JavaScript and the icon sprite | 1 year, at an address that contains the build: `/v/<build>/js/app.js` |
+| Logo and app icons | 1 day; pages add `?v=<build>` |
+| Fonts | 1 year |
 | PNG icons and the preview image | 1 day |
 | Public statistics | 1 minute, also in server memory |
 

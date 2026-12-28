@@ -3,6 +3,7 @@
 import { esc } from './markup.js';
 import { seoHead, breadcrumbs as breadcrumbLd } from '../seo.js';
 import { header, footer, headAssets, htmlAttrs } from '../site-nav.js';
+import { versioned } from '../assets.js';
 
 export function shell({
   title,
@@ -23,12 +24,12 @@ export function shell({
   const trail = crumbs && crumbs.length ? [{ name: 'Home', path: '/' }, ...crumbs] : null;
   const graph = [...jsonLd, trail ? breadcrumbLd(trail) : null];
 
-  return `<!doctype html>
+  return versioned(`<!doctype html>
 <html ${htmlAttrs()}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fdfefe">
+<meta name="theme-color" content="#ffffff">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="dark light">
@@ -48,7 +49,7 @@ ${footer()}
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
-</html>`;
+</html>`);
 }
 
 function breadcrumbNav(trail) {
@@ -78,7 +79,7 @@ export function lostPage({ title, text, back = { href: '/', label: 'Back to the 
       ${[150, 120, 90, 60, 32].map(ring).join('')}
       <path d="M160 160 L252 74" class="lost-course"/>
       <circle cx="252" cy="74" r="7" class="lost-end"/>
-      <g class="rg-you" transform="translate(160 160)"><path d="M-15 3C-17-5-10-9-6-13C-1-18 6-14 9-9C13-6 18-3 15 4C13 10 8 9 4 13C0 17-6 14-8 10C-10 7-14 8-15 3Z"/></g>
+      <g class="rg-you" transform="translate(160 160)"><circle r="10" class="rg-you-core"/></g>
     </svg>
   </div>`;
 }

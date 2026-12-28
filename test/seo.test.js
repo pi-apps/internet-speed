@@ -72,7 +72,7 @@ test('every public page has one absolute canonical, social tags and parseable JS
     // Posts use whatever summary the author wrote; site pages need a real one.
     const min = p.startsWith('/news/') ? 1 : 50;
     assert.match(html, new RegExp(`<meta name="description" content="[^"]{${min},}">`), `${p} description`);
-    assert.match(html, /<meta property="og:image" content="https:\/\/speed\.test\/assets\/og-image\.png">/, p);
+    assert.match(html, /<meta property="og:image" content="https:\/\/speed\.test\/assets\/og-image\.png\?v=[0-9a-f]{8}">/, p);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, p);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${p} should have exactly one h1`);
 

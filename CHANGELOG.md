@@ -2,6 +2,31 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 2.1.0 - 2026-12-28
+
+### Added
+
+- A new logo, in the header, the footer, the browser tab, the installed app and
+  link previews.
+
+### Changed
+
+- New colours in all four themes: ultramarine and coral by day, and matching
+  night, dusk and aurora versions. The front page opens on a field of colour.
+- CSS and JavaScript addresses contain the build, so a new release never mixes
+  with files a browser or CDN kept from the last one.
+- The policies name every Pi permission the site asks for and everything the
+  browser keeps, and show the date of their last change instead of the last deploy.
+
+### Fixed
+
+- Docker reported a healthy site as unhealthy when `PORT` was not 8080.
+- City names were requested in a language the lookup service does not offer.
+
+### Security
+
+- Updated `body-parser`, `qs`, `follow-redirects` and `semver`.
+
 ## 2.0.0 - 2026-12-24
 
 ### Added

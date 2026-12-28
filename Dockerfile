@@ -28,6 +28,6 @@ ENV PORT=8080
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=4s --start-period=15s \
-  CMD curl -fsS http://127.0.0.1:8080/api/health || exit 1
+  CMD curl -fsS "http://127.0.0.1:${PORT:-8080}/api/health" || exit 1
 
 CMD ["node", "server/index.js"]

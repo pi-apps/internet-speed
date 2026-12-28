@@ -1,22 +1,23 @@
 /* Design tokens.
-   The visual language comes from nautical charts, because that is what this site
-   draws: how far away each service is. Water tints, sand, ink and a magenta
-   reserved for the things you act on, as on a printed chart. */
+   Two colours carry the brand, both taken from the logo: ultramarine for the
+   things you act on and the water you measure across, coral for the signal
+   itself. Everything else is a quiet tint or an ink. Each theme sets the same
+   names, plus an --h-* set for the coloured field at the top of the home page. */
 
 @font-face {
   font-family: 'Archivo';
-  src: url('../fonts/archivo-var.woff2') format('woff2');
+  src: url('/fonts/archivo-var.woff2') format('woff2');
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-display: swap;
 }
 
 :root {
-  --r-xs: 3px;
-  --r-sm: 5px;
-  --r-md: 7px;
-  --r-lg: 10px;
-  --r-xl: 14px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
   --r-pill: 999px;
 
   --s1: 4px;
@@ -53,131 +54,193 @@
   --maxw: 1180px;
   --header-h: 64px;
 
-  --accent: var(--lat);
-  --dl-soft: color-mix(in srgb, var(--dl) 14%, transparent);
-  --ul-soft: color-mix(in srgb, var(--ul) 16%, transparent);
-  --lat-soft: color-mix(in srgb, var(--lat) 12%, transparent);
-  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
-  --warn-soft: color-mix(in srgb, var(--warn) 13%, transparent);
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--lat);
-
-  /* The alternating black-and-white scale that frames a printed chart. */
-  --neatline: repeating-linear-gradient(90deg, var(--ink-rule) 0 28px, var(--bg) 28px 56px);
+  --accent: var(--action);
+  /* Tints sit on the panel colour, so they stay clean over any background. */
+  --dl-soft: color-mix(in srgb, var(--dl) 12%, var(--panel));
+  --ul-soft: color-mix(in srgb, var(--ul-fill) 15%, var(--panel));
+  --lat-soft: color-mix(in srgb, var(--hot) 14%, var(--panel));
+  --ok-soft: color-mix(in srgb, var(--ok-fill) 13%, var(--panel));
+  --warn-soft: color-mix(in srgb, var(--warn-fill) 11%, var(--panel));
+  --action-soft: color-mix(in srgb, var(--action) 9%, var(--panel));
+  /* Bars and cells. By day the inks for text are too dark to fill shapes with. */
+  --ok-fill: var(--ok);
+  --ul-fill: var(--ul);
+  --warn-fill: var(--warn);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--action);
 }
 
-/* Day chart */
+/* Day */
 :root,
 :root[data-theme='daylight'] {
   color-scheme: light;
-  --bg: #fdfefe;
-  --bg-deep: #e4f1f7;
+  --bg: #ffffff;
+  --bg-deep: #eef1fd;
   --panel: #ffffff;
-  --panel-2: #edf5f9;
-  --bezel: #f5f9fb;
-  --water-1: #a9d5ea;
-  --water-2: #c5e3f1;
-  --water-3: #dceff7;
-  --sand: #f6dd94;
-  --ink-rule: #12303d;
-  --line: #d3dfe5;
-  --line-strong: #8ea5b0;
-  --text: #0e2530;
-  --text-2: #38515d;
-  --text-3: #566d78;
-  --dl: #0b5c8a;
+  --panel-2: #f1f4fe;
+  --bezel: #f7f9ff;
+  --water-1: #bccaff;
+  --water-2: #d6dfff;
+  --water-3: #eaefff;
+  --sand: #ffd0b8;
+  --on-sand: #2a1108;
+  --ink-rule: #0c1240;
+  --line: #dde3f4;
+  --line-strong: #8b97bd;
+  --text: #0c1240;
+  --text-2: #3a4470;
+  --text-3: #5a658f;
+  --dl: #2130e0;
   --ul: #865600;
-  --lat: #b01267;
-  --ok: #17703f;
-  --warn: #b72d1b;
+  --lat: #c43a0c;
+  --hot: #ff7a4f;
+  --action: #2130e0;
   --on-accent: #ffffff;
-  --shadow-1: 0 1px 2px rgba(14, 37, 48, 0.08);
-  --shadow-2: 0 2px 4px rgba(14, 37, 48, 0.06), 0 12px 28px -14px rgba(14, 37, 48, 0.28);
-  --shadow-3: 0 4px 10px rgba(14, 37, 48, 0.08), 0 30px 60px -24px rgba(14, 37, 48, 0.38);
+  --ok: #0b7347;
+  --warn: #b5123e;
+  --ok-fill: #12985f;
+  --ul-fill: #dc8400;
+  --warn-fill: #dc2f58;
+  --foot: #0c1240;
+  --h-bg: #2130e0;
+  --h-1: #2838ea;
+  --h-2: #3246f4;
+  --h-3: #3f57fc;
+  --h-4: #5069ff;
+  --h-5: #6780ff;
+  --h-text-2: #dbe1ff;
+  --h-action: #ff7a4f;
+  --h-on-action: #2a0d02;
+  --h-warn: #ffc4b0;
+  --shadow-1: 0 1px 2px rgba(12, 18, 64, 0.07);
+  --shadow-2: 0 1px 2px rgba(12, 18, 64, 0.05), 0 16px 36px -20px rgba(12, 18, 64, 0.3);
+  --shadow-3: 0 4px 10px rgba(12, 18, 64, 0.08), 0 30px 60px -24px rgba(12, 18, 64, 0.4);
 }
 
-/* Night chart */
+/* Night */
 :root[data-theme='neon'] {
   color-scheme: dark;
-  --bg: #0f1c23;
-  --bg-deep: #0a151a;
-  --panel: #15262f;
-  --panel-2: #1d323d;
-  --bezel: #12212a;
-  --water-1: #24556b;
-  --water-2: #1b4152;
-  --water-3: #15313e;
-  --sand: #d9b765;
-  --ink-rule: #cfdde2;
-  --line: #29404b;
-  --line-strong: #5d7884;
-  --text: #edf3f4;
-  --text-2: #bccdd4;
-  --text-3: #93a9b3;
-  --dl: #86c9e8;
-  --ul: #e6c36c;
-  --lat: #ff86bd;
-  --ok: #84d3a4;
-  --warn: #ff9480;
-  --on-accent: #33071d;
+  --bg: #0b0f24;
+  --bg-deep: #070a1a;
+  --panel: #131935;
+  --panel-2: #1c2448;
+  --bezel: #0f142c;
+  --water-1: #3546b8;
+  --water-2: #26338a;
+  --water-3: #182052;
+  --sand: #ffb596;
+  --on-sand: #2a1108;
+  --ink-rule: #cdd5f7;
+  --line: #272f56;
+  --line-strong: #6a76ab;
+  --text: #f2f4ff;
+  --text-2: #c1c9ea;
+  --text-3: #98a3cd;
+  --dl: #a3b4ff;
+  --ul: #f0c15c;
+  --lat: #ff946f;
+  --hot: #ff8259;
+  --action: #93a7ff;
+  --on-accent: #0a0f33;
+  --ok: #5fd9a0;
+  --warn: #ff839b;
+  --foot: #070a1a;
+  --h-bg: #161e78;
+  --h-1: #1b258c;
+  --h-2: #222ea4;
+  --h-3: #2b39bd;
+  --h-4: #3748d8;
+  --h-5: #475bee;
+  --h-text-2: #ccd4ff;
+  --h-action: #ff8259;
+  --h-on-action: #2a0d02;
+  --h-warn: #ffc4b0;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
   --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
 }
 
 /* Dusk */
 :root[data-theme='synthwave'] {
   color-scheme: dark;
-  --bg: #241a22;
-  --bg-deep: #1b1319;
-  --panel: #30232d;
-  --panel-2: #3d2d39;
-  --bezel: #2a1f27;
-  --water-1: #7a4257;
-  --water-2: #5c3547;
-  --water-3: #442a38;
-  --sand: #f0c987;
-  --ink-rule: #f0dcd6;
-  --line: #4b3845;
-  --line-strong: #8d7280;
-  --text: #fbf1ec;
-  --text-2: #dcc8c8;
-  --text-3: #b79fa6;
-  --dl: #a9c4ef;
-  --ul: #f0c987;
-  --lat: #ff9d7c;
-  --ok: #a5d6a0;
-  --warn: #ff8f94;
-  --on-accent: #3a1206;
+  --bg: #1f1226;
+  --bg-deep: #160c1c;
+  --panel: #2b1a34;
+  --panel-2: #392445;
+  --bezel: #24152c;
+  --water-1: #8a3d68;
+  --water-2: #652e55;
+  --water-3: #442243;
+  --sand: #ffcf9a;
+  --on-sand: #331407;
+  --ink-rule: #f3dbe4;
+  --line: #47304f;
+  --line-strong: #93749a;
+  --text: #fff2f0;
+  --text-2: #e0c8d6;
+  --text-3: #ba9db4;
+  --dl: #c3b6ff;
+  --ul: #f5c878;
+  --lat: #ff9e86;
+  --hot: #ffb36b;
+  --action: #ffa38c;
+  --on-accent: #3a0f0c;
+  --ok: #96dba6;
+  --warn: #ff8a9c;
+  --foot: #160c1c;
+  --h-bg: #5f1f52;
+  --h-1: #70265b;
+  --h-2: #843064;
+  --h-3: #9a3b6b;
+  --h-4: #b24a70;
+  --h-5: #ca5c74;
+  --h-text-2: #ffdbe4;
+  --h-action: #ffb36b;
+  --h-on-action: #3a1404;
+  --h-warn: #ffd9b0;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
   --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
 }
 
-/* Terrain */
+/* Aurora */
 :root[data-theme='toxic'] {
   color-scheme: dark;
-  --bg: #16211a;
-  --bg-deep: #101913;
-  --panel: #1e2d24;
-  --panel-2: #293b30;
-  --bezel: #1a271f;
-  --water-1: #3f6b4d;
-  --water-2: #30543c;
-  --water-3: #25402f;
-  --sand: #d8c48f;
-  --ink-rule: #e0e6d6;
-  --line: #34493b;
-  --line-strong: #6c8573;
-  --text: #f2f5ea;
-  --text-2: #c9d4c2;
-  --text-3: #a0b09c;
-  --dl: #9fd0d8;
-  --ul: #e3cf95;
-  --lat: #f7bd4a;
-  --ok: #a4d68a;
-  --warn: #ff9a7a;
-  --on-accent: #2e2002;
+  --bg: #071a1c;
+  --bg-deep: #041214;
+  --panel: #0e2729;
+  --panel-2: #17373a;
+  --bezel: #0a2022;
+  --water-1: #1f7a6d;
+  --water-2: #175a53;
+  --water-3: #103f3d;
+  --sand: #ffdf94;
+  --on-sand: #2d2002;
+  --ink-rule: #d3ece4;
+  --line: #20464a;
+  --line-strong: #5f8d8d;
+  --text: #eefaf5;
+  --text-2: #bcd8d1;
+  --text-3: #8eb0aa;
+  --dl: #8fd6f2;
+  --ul: #ecc968;
+  --lat: #ffb067;
+  --hot: #ffd166;
+  --action: #5fe0b4;
+  --on-accent: #032a20;
+  --ok: #7fe0a0;
+  --warn: #ff9488;
+  --foot: #041214;
+  --h-bg: #07443f;
+  --h-1: #0a514a;
+  --h-2: #0d6156;
+  --h-3: #127363;
+  --h-4: #198671;
+  --h-5: #239b80;
+  --h-text-2: #cdeee3;
+  --h-action: #ffd166;
+  --h-on-action: #2d2002;
+  --h-warn: #ffe0b8;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
   --shadow-3: 0 34px 70px -28px rgba(0, 0, 0, 0.85);
 }

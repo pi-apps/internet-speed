@@ -952,7 +952,7 @@ depends on them being resolved.
 Two groups, with different answers.
 
 **qs, via express: fixed.** `package.json` carries an override pinning `qs` to
-`^6.16.0`, which removes it. `npm audit fix` alone does not, because Express 4
+`^6.17.2`, which removes it. `npm audit fix` alone does not, because Express 4
 pins the exact version at the top of the vulnerable range.
 
 **axios and toml, via stellar-sdk, via pi-backend: no fix exists.** `pi-backend`
@@ -1022,18 +1022,34 @@ git push -u origin main
 | Type | Header | Reason |
 |---|---|---|
 | HTML | `no-store` | a stale document pairs a new deploy with an old script |
-| Fonts, icons | `max-age=31536000, immutable` | the name never changes and neither does the content |
-| CSS, JS | `max-age=600, s-maxage=3600, stale-while-revalidate=86400` | the edge serves instantly and refreshes behind it |
+| Fonts | `max-age=31536000, immutable` | the name never changes and neither does the content |
+| Logo and icons | `max-age=86400` | link previews and installed apps use the plain address; pages add the build |
+| CSS, JS, icon sprite | `max-age=31536000, immutable` | the address contains the build, so a new release has new addresses |
 
-Filenames are not content-hashed because ES modules import each other by relative
-path, so hashing would mean rewriting every import. `stale-while-revalidate` gives
-the same speed without that fragility.
+Pages name their files as `/v/<build>/css/main.css`, where `<build>` is a hash of
+everything in `public/css`, `js`, `vendor` and `assets`. ES modules import each
+other by relative path, so they stay inside the same version without a build step.
 
-**Purge the cache after every deploy.** Otherwise the edge may serve the previous
-CSS and JS for up to an hour, which shows up as a half-styled page. The build
-stamp in the footer tells you which version you are looking at.
+**No cache has to be cleared after a deploy.** If your nginx or CDN has a rule that
+overrides the cache headers of CSS and JavaScript, from an earlier version of this
+project, remove it: it is no longer needed.
 
 ## Cloudflare specifics
+
+- **Pass on the visitor's address.** Behind the proxy, nginx sees Cloudflare's
+  address for everyone, so provider names and rate limits are wrong. Build a snippet
+  from the ranges Cloudflare publishes and include it in the `server` block. Run it
+  again when they change:
+
+```bash
+{ curl -fsS https://www.cloudflare.com/ips-v4; echo; curl -fsS https://www.cloudflare.com/ips-v6; echo; } \
+  | sed '/^$/d; s/.*/set_real_ip_from &;/' > /tmp/cf.conf
+echo 'real_ip_header CF-Connecting-IP;' >> /tmp/cf.conf
+sudo mv /tmp/cf.conf /etc/nginx/snippets/cloudflare-real-ip.conf
+# in the server block:  include /etc/nginx/snippets/cloudflare-real-ip.conf;
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 
 - **Turn Rocket Loader off.** It injects an inline script that the Content
   Security Policy blocks, and it rewrites module loading. There is no way to allow

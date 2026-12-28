@@ -4,7 +4,8 @@ import './site.js';
 
 const toneOf = (reach) => (reach === null ? 'none' : reach >= 90 ? 'ok' : reach >= 60 ? 'warn' : 'bad');
 const hour = (ts) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
-const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#${name}"/></svg>`;
+const sprite = new URL('../vendor/lucide/icons.svg', import.meta.url).pathname;
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="${sprite}#${name}"/></svg>`;
 
 load();
 setInterval(() => !document.hidden && load(), 60_000);

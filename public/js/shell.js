@@ -191,8 +191,8 @@ function paintAccountBanner() {
     note.textContent = pi.signedIn
       ? 'Your history follows this account to any device you sign in on.'
       : pi.configured
-        ? 'Your runs stay in this browser. Sign in with Pi to keep them on your account and enter the leaderboard.'
-        : 'Your runs stay in this browser. Sign-in is not set up on this server yet.';
+        ? 'Your runs are tied to this browser. Sign in with Pi to keep them on your account and enter the leaderboard.'
+        : 'Your runs are tied to this browser. Sign-in is not set up on this server yet.';
   }
   $('#account-signin')?.classList.toggle('hidden', pi.signedIn || !pi.configured);
   $('#account-signout')?.classList.toggle('hidden', !pi.signedIn);

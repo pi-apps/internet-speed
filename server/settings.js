@@ -13,7 +13,7 @@ export const SCHEMA = [
   { key: 'rewards.minReachable', group: 'Qualifying', label: 'Services that must answer', type: 'number', min: 1, max: 20, step: 1,
     help: 'A run below this never ranks. Higher makes a fabricated run more work.' },
   { key: 'rewards.minLatencyMs', group: 'Qualifying', label: 'Fastest believable reply (ms)', type: 'number', min: 0, max: 200, step: 1,
-    help: 'A run with any target answering faster than this is stored but never ranks. Real round trips to these services are rarely under 3 ms.' },
+    help: 'A run with any service answering faster than this is stored but never ranks. Real round trips to these services are rarely under 3 ms.' },
   { key: 'rewards.minRunSeconds', group: 'Qualifying', label: 'Minimum run duration (s)', type: 'number', min: 1, max: 600, step: 1 },
   { key: 'rewards.maxRunSeconds', group: 'Qualifying', label: 'Maximum run duration (s)', type: 'number', min: 30, max: 7200, step: 10 },
   { key: 'rewards.dayOffsetMinutes', group: 'Schedule', label: 'Day boundary offset from UTC (min)', type: 'number', min: -720, max: 840, step: 15,
@@ -76,7 +76,7 @@ export const SCHEMA = [
 
   { key: 'appearance.defaultTheme', group: 'Appearance', label: 'Theme for new visitors', type: 'enum',
     options: ['system', 'daylight', 'neon', 'synthwave', 'toxic'],
-    optionLabels: { system: 'Follow their device', daylight: 'Day chart', neon: 'Night chart', synthwave: 'Dusk', toxic: 'Terrain' },
+    optionLabels: { system: 'Follow their device', daylight: 'Day', neon: 'Night', synthwave: 'Dusk', toxic: 'Aurora' },
     help: 'Anyone who picks a theme from the menu keeps their own choice.' },
   { key: 'appearance.motion', group: 'Appearance', label: 'Animations', type: 'bool',
     help: 'People who ask their device for reduced motion never see them, whatever this says.' },

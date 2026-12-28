@@ -1,4 +1,4 @@
-// The range chart: you are the island in the middle, and every service sits on
+// The range chart: you are the beacon in the middle, and every service sits on
 // its own bearing at a distance set by its round trip. Drawn at real pixel size
 // so labels stay readable on a phone. It listens to the latency test's events
 // and never measures anything itself.
@@ -11,8 +11,6 @@ const MAX = 400;
 const scale = (ms) => Math.min(1.03, Math.log1p(ms / 20) / Math.log1p(MAX / 20));
 const still = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
-
-const ISLAND = 'M-15 3C-17-5-10-9-6-13C-1-18 6-14 9-9C13-6 18-3 15 4C13 10 8 9 4 13C0 17-6 14-8 10C-10 7-14 8-15 3Z';
 
 export function initRange(targets) {
   const host = document.getElementById('range');
@@ -58,7 +56,7 @@ export function initRange(targets) {
     svg.setAttribute('role', 'img');
     host.append(svg);
 
-    // Water gets paler with distance, as soundings deepen on a printed chart.
+    // The field gets deeper with distance, so near reads as bright.
     [...RINGS].reverse().forEach((ms, i) =>
       el('circle', { cx: geo.cx, cy: geo.cy, r: R * scale(ms), class: `rg-water rg-water-${i}` })
     );
@@ -105,8 +103,8 @@ export function initRange(targets) {
     }
 
     const you = el('g', { class: 'rg-you', transform: `translate(${geo.cx} ${geo.cy})` });
-    el('path', { d: ISLAND }, you);
-    el('circle', { r: 2.6 }, you);
+    el('circle', { r: 15, class: 'rg-you-halo' }, you);
+    el('circle', { r: 9, class: 'rg-you-core' }, you);
     const label = el('text', { y: 32, 'text-anchor': 'middle' }, you);
     label.textContent = 'You';
 

@@ -4,13 +4,11 @@ import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import path from 'node:path';
-import fs from 'node:fs';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 
 import site, { safeOrigin } from '../config/site.config.js';
 import { targetOrigins } from './targets.js';
+import { BUILD, IMMUTABLE, buildFiles, noStore, publicDir, staticPage } from './assets.js';
+import { brandMark } from './site-nav.js';
 import core from './routes/core.js';
 import runs from './routes/runs.js';
 import auth from './routes/auth.js';
@@ -26,17 +24,6 @@ import discovery from './routes/discovery.js';
 import { shell as notFoundPage, lostPage } from './util/shell.js';
 import stats from './routes/stats.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const publicDir = path.join(__dirname, '..', 'public');
-
-const BUILD = (() => {
-  try {
-    const html = fs.readFileSync(path.join(publicDir, 'index.html'));
-    return crypto.createHash('sha256').update(html).digest('hex').slice(0, 8);
-  } catch {
-    return 'unknown';
-  }
-})();
 const STARTED_AT = Date.now();
 
 const app = express();
@@ -125,7 +112,7 @@ app.get('/validation-key.txt', (req, res) => {
 app.get('/signin/callback', (req, res) => {
   noStore(res);
   res.set('X-Robots-Tag', 'noindex');
-  res.sendFile(path.join(publicDir, 'signin', 'callback.html'));
+  res.type('html').send(staticPage('signin/callback.html'));
 });
 
 // Discovery (robots, sitemap, feed) goes first: /news/feed.xml must not be
@@ -139,7 +126,7 @@ app.use(pages);
 app.get(/^\/admin(\/.*)?$/, (req, res) => {
   noStore(res);
   res.set('X-Robots-Tag', 'noindex, nofollow');
-  res.sendFile(path.join(publicDir, 'admin', 'index.html'));
+  res.type('html').send(staticPage('admin/index.html', (html) => html.replaceAll('<!--site:mark-->', () => brandMark())));
 });
 
 app.use('/api', (req, res, next) => {
@@ -155,15 +142,9 @@ app.use('/api/admin', admin);
 app.use('/api/ads', ads);
 app.use('/api/stats', stats);
 
-const IMMUTABLE = 'public, max-age=31536000, immutable';
-const REVALIDATED = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400';
-const NEVER = 'no-store, must-revalidate';
+const REVALIDATED = 'no-cache';
 
-function noStore(res) {
-  res.setHeader('Cache-Control', NEVER);
-  res.setHeader('CDN-Cache-Control', 'no-store');
-  res.setHeader('Cloudflare-CDN-Cache-Control', 'no-store');
-}
+app.use('/v/:build', buildFiles);
 
 app.use(
   express.static(publicDir, {
@@ -177,16 +158,9 @@ app.use(
         res.setHeader('X-Robots-Tag', 'noindex');
         return noStore(res);
       }
-      if (/og-image\.png$|icon-\d+\.png$|apple-touch-icon\.png$/.test(filePath)) {
-        return res.setHeader('Cache-Control', 'public, max-age=86400');
-      }
-
-      if (/[\\/](fonts|assets)[\\/]/.test(filePath)) {
-        return res.setHeader('Cache-Control', IMMUTABLE);
-      }
-      if (/\.(css|js|mjs)$/.test(filePath)) {
-        return res.setHeader('Cache-Control', REVALIDATED);
-      }
+      if (/[\\/]fonts[\\/]/.test(filePath)) return res.setHeader('Cache-Control', IMMUTABLE);
+      // Pages ask for icons with ?v=<build>; link previews and the manifest do not.
+      if (/[\\/]assets[\\/]/.test(filePath)) return res.setHeader('Cache-Control', 'public, max-age=86400');
       res.setHeader('Cache-Control', REVALIDATED);
     },
   })

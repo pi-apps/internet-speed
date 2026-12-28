@@ -29,7 +29,7 @@ function fragment(rel) {
   return entry;
 }
 
-const longDate = (ms) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).format(new Date(ms));
+const longDate = (ms) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(ms));
 
 const faqLd = (html) => {
   const pairs = faqFromHtml(html);
@@ -147,6 +147,7 @@ export const PAGES = [
     mainClass: 'wrap legal',
     mainId: 'doc',
     legal: true,
+    updated: '2026-12-28',
     changefreq: 'yearly',
     priority: 0.2,
   },
@@ -160,6 +161,7 @@ export const PAGES = [
     mainClass: 'wrap legal',
     mainId: 'doc',
     legal: true,
+    updated: '2026-12-28',
     changefreq: 'yearly',
     priority: 0.2,
   },
@@ -179,6 +181,8 @@ const ACCOUNT = {
 
 /** Last time a page's content changed, for the sitemap. */
 export function pageModified(page) {
+  // The legal pages state their own date: a file's time changes on every deploy.
+  if (page.updated) return Date.parse(page.updated);
   try {
     if (page.view) return fragment(page.view).mtimeMs;
     if (page.source) return fs.statSync(path.join(here, page.source)).mtimeMs;
@@ -194,7 +198,7 @@ export function renderPage(page) {
   } else {
     const frag = fragment(page.view);
     html = frag.html;
-    if (page.legal) html = html.replace('<b id="updated">—</b>', `<b id="updated">${longDate(frag.mtimeMs)}</b>`);
+    if (page.updated) html = html.replace('<b id="updated">—</b>', `<b id="updated">${longDate(Date.parse(page.updated))}</b>`);
   }
 
   return shell({

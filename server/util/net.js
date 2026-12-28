@@ -45,7 +45,7 @@ export async function lookupGeo(ip) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 3500);
   try {
-    const url = `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,isp,as,query&lang=fa`;
+    const url = `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,isp,as,query&lang=en`;
     const r = await fetch(url, { signal: ctl.signal });
     const j = await r.json();
     if (j.status !== 'success') return null;

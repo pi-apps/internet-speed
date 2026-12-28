@@ -130,7 +130,7 @@ async function doSignOut() {
   await signOut();
   paintAuth();
   loadLeaderboard();
-  toast('Signed out. New runs will be kept in this browser only.');
+  toast('Signed out. New runs will be tied to this browser only.');
 }
 
 function showAuthDebug(err, msg) {
@@ -207,8 +207,8 @@ function paintAuth() {
   if (note && pi.configured) {
     note.textContent =
       pi.mode === 'sdk'
-        ? 'Your runs stay in this browser. Sign in with Pi to keep them on your account and enter the leaderboard.'
-        : 'Your runs stay in this browser. To enter the leaderboard, sign in with Pi: you approve it on their page and come straight back.';
+        ? 'Your runs are tied to this browser. Sign in with Pi to keep them on your account and enter the leaderboard.'
+        : 'Your runs are tied to this browser. To enter the leaderboard, sign in with Pi: you approve it on their page and come straight back.';
   }
   banner?.setAttribute('data-state', pi.configured ? 'anon' : 'unavailable');
   $('#account-signin')?.classList.remove('hidden');

@@ -1,6 +1,6 @@
 {
   "name": "internet-speed",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Internet speed and latency testing site for the Pi Network",
   "author": "Sepehr Rostami",
   "license": "SEE LICENSE IN LICENSE",
@@ -45,6 +45,6 @@
     "pi-backend": "^0.1.3"
   },
   "overrides": {
-    "qs": "^6.16.0"
+    "qs": "^6.17.2"
   }
 }

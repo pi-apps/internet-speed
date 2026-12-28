@@ -6,9 +6,9 @@
 
 A speed and latency test for the Pi Network, with Pi sign-in, a daily leaderboard that pays its winner, donations, news and a full admin panel.
 
-[![License: PiOS](https://img.shields.io/badge/license-PiOS-8a2be2)](LICENSE)
-[![Node 18+](https://img.shields.io/badge/node-18%2B-3ce8a0)](https://nodejs.org)
-[![Pi Network](https://img.shields.io/badge/Pi-Testnet%20%26%20Mainnet-ff2e97)](https://minepi.com)
+[![License: PiOS](https://img.shields.io/badge/license-PiOS-2130e0)](LICENSE)
+[![Node 18+](https://img.shields.io/badge/node-18%2B-0b7347)](https://nodejs.org)
+[![Pi Network](https://img.shields.io/badge/Pi-Testnet%20%26%20Mainnet-ff7a4f)](https://minepi.com)
 
 [Mainnet](https://internetspeed.top) · [Testnet](https://test.internetspeed.top) · [Architecture](docs/ARCHITECTURE.md) · [HTTP API](docs/API.md) · [Deployment](DEPLOY.md)
 
@@ -163,6 +163,7 @@ server/
   targets.js            services that the latency test measures
   payout.js             reward payments in the background
   seo.js                metadata, structured data
+  assets.js             versioned addresses for CSS and JavaScript
   site-nav.js           header, footer, notice and promoted project
   routes/               one file per area of the site
   util/                 Pi API, run tokens, sample checks, markup, layout

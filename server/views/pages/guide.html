@@ -85,7 +85,7 @@
 <details class="acc" data-group="faq">
   <summary>Why is the latency here higher than my command-line ping?</summary>
   <div class="acc-body">
-    <p>Because it measures something bigger. A browser cannot send ICMP packets, so each probe is a full HTTPS request: DNS, TCP, TLS and one HTTP round trip. That stack costs real milliseconds on top of the raw network time. The number is still useful for comparing services against each other and for watching your own connection over time.</p>
+    <p>Because it measures something bigger. A browser cannot send the small packets <code>ping</code> uses, so each probe is a complete HTTPS request. The first one, which also pays for DNS, TCP and TLS, is thrown away, and the fastest of the rest is shown. Encryption, the browser and the server's own work still add a few milliseconds on top of the raw network time. The number is still useful for comparing services against each other and for watching your own connection over time.</p>
   </div>
 </details>
 

@@ -45,11 +45,21 @@ export const NAV_GROUPS = [
 export const icon = (name, cls = '') =>
   `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="/vendor/lucide/icons.svg#${name}"/></svg>`;
 
-export const BRAND_MARK = `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle class="bm-dial" cx="16" cy="16" r="15"/>
-        <path class="bm-trace" d="M5 20 L11 20 L14 11 L18 25 L21 16 L27 16"/>
-        <circle class="pulse" cx="27" cy="16" r="3"/>
+// The mark: a rising signal that ends in the dotted "i" of internet. It keeps its
+// own colours in every theme, the same as the app icon.
+let marks = 0;
+export function brandMark() {
+  // Each copy names its own gradient: one inside a hidden element does not paint.
+  const id = `mark-${(marks = (marks + 1) % 1000)}`;
+  return `<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d55ff"/><stop offset="1" stop-color="#1a22c2"/></linearGradient></defs>
+        <rect width="512" height="512" rx="116" fill="url(#${id})"/>
+        <path class="bm-bar" fill="#7d95ff" d="M83.4 408A20 20 0 0 1 64.4 381.9L76.5 343.9A20 20 0 0 1 95.6 330L141.6 330A20 20 0 0 1 160.6 356.1L148.4 394.1A20 20 0 0 1 129.4 408Z"/>
+        <path class="bm-bar" fill="#bccaff" d="M195.4 408A20 20 0 0 1 176.4 381.9L208.4 281.9A20 20 0 0 1 227.4 268L273.4 268A20 20 0 0 1 292.4 294.1L260.4 394.1A20 20 0 0 1 241.4 408Z"/>
+        <path class="bm-bar" fill="#ffffff" d="M307.4 408A20 20 0 0 1 288.4 381.9L338.9 223.9A20 20 0 0 1 358 210L404 210A20 20 0 0 1 423 236.1L372.4 394.1A20 20 0 0 1 353.4 408Z"/>
+        <circle class="bm-dot" fill="#ff7a4f" cx="410.7" cy="137" r="47"/>
       </svg>`;
+}
 
 export function navLinks({ active = '', onHome = false } = {}) {
   return NAV_GROUPS.map(
@@ -139,7 +149,7 @@ export function header({ active = '', onHome = false } = {}) {
 <header class="site-header" id="header">
   <div class="wrap header-inner">
     <a class="brand" href="/">
-      ${BRAND_MARK}
+      ${brandMark()}
       <span class="brand-text">
         <span data-brand-name>${esc(site.brand.name)}</span>
         <span class="brand-sub">Speed &amp; latency</span>
@@ -200,7 +210,7 @@ export function footer({ onHome = false } = {}) {
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <p class="footer-brand" data-brand-name>${esc(site.brand.name)}</p>
+        <p class="footer-brand">${brandMark()}<span data-brand-name>${esc(site.brand.name)}</span></p>
         <p data-brand-tagline>${esc(setting('brand.tagline'))}</p>
         ${promoOn() ? `<p>Our other app: <a href="${esc(setting('promo.url'))}" target="_blank" rel="noopener">${esc(setting('promo.name'))}</a></p>` : ''}
       </div>

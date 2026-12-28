@@ -1,7 +1,8 @@
 // Pieces the admin pages share.
 import { $, $$, api, esc, toast, fmt, latencyTone } from '../util.js';
 
-export const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="/vendor/lucide/icons.svg#${name}"/></svg>`;
+const sprite = new URL('../../vendor/lucide/icons.svg', import.meta.url).pathname;
+export const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="${sprite}#${name}"/></svg>`;
 
 export const badge = (tone, text) => `<span class="badge" data-kind="${tone}">${esc(text)}</span>`;
 

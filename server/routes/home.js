@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../../config/site.config.js';
 import { injectSeo, organization, website, webApplication } from '../seo.js';
+import { versioned } from '../assets.js';
 import { header, footer, headAssets, htmlAttrs, promo } from '../site-nav.js';
 
 const router = Router();
@@ -30,13 +31,13 @@ function render() {
     };
   }
   // The shared parts depend on settings, so they are filled in per request.
-  return cached.html
+  return versioned(cached.html
     .replace(/<!-- The home page\.[\s\S]*?-->\n/, '')
     .replace(/<html [^>]*>/, () => `<html ${htmlAttrs()}>`)
     .replace('<!--site:head-->', () => headAssets('/js/app.js'))
     .replace('<!--site:header-->', () => header({ onHome: true }))
     .replace('<!--site:promo-->', () => promo())
-    .replace('<!--site:footer-->', () => footer({ onHome: true }));
+    .replace('<!--site:footer-->', () => footer({ onHome: true })));
 }
 
 export function homeModified() {
